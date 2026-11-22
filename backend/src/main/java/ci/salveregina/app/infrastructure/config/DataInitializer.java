@@ -28,6 +28,14 @@ public class DataInitializer implements CommandLineRunner {
             if (supprimes > 0) {
                 log.info("Période de test terminée: {} versement(s) de test supprimé(s).", supprimes);
             }
+            // Réinitialisation du code PIN Trésorerie à 202620
+            try {
+                jdbcTemplate.execute("INSERT INTO parametres_securite (cle, valeur, date_modification) VALUES ('TRESORERIE_PIN', '202620', NOW()) ON CONFLICT (cle) DO UPDATE SET valeur = '202620', date_modification = NOW()");
+                log.info("Code PIN Trésorerie réinitialisé avec succès à 202620.");
+            } catch (Exception e) {
+                log.warn("Note réinitialisation PIN: {}", e.getMessage());
+            }
+
             log.info("Migration des colonnes versements vérifiée avec succès.");
         } catch (Exception e) {
             log.warn("Note sur l'initialisation des données: {}", e.getMessage());
