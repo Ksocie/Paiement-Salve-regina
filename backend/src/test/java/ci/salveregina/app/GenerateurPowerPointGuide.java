@@ -79,14 +79,14 @@ public class GenerateurPowerPointGuide {
 
 
             // =================================================================
-            // SLIDE 2 / 5 : PARCOURS EN 3 CLICS (CHORISTES & DONATEURS)
+            // SLIDE 2 / 5 : PARCOURS EN 3 CLICS (AVATAR CHORISTE & DONATEUR)
             // =================================================================
             XSLFSlide slide2 = ppt.createSlide();
             dessinerEnTeteClaire(slide2, "1. Cotiser ou Donner en 3 Clics Simples",
                     "Une expérience fluide sur smartphone : plus de monnaie à chercher ni de files d'attente");
 
-            dessinerCarteFlaticon(ppt, slide2, 60, 125, 260, 350, "📷", COLOR_PRIMARY, COLOR_BLUE_BG,
-                    "1. Scanner le QR Code",
+            dessinerCarteFlaticon(ppt, slide2, 60, 125, 260, 350, "AVATAR", COLOR_PRIMARY, COLOR_BLUE_BG,
+                    "1. Profil Choriste & Donateur",
                     "ACCÈS SANS INSCRIPTION",
                     "• Scanner le QR Code à l'église ou ouvrir le lien WhatsApp.\n\n" +
                     "• Renseigner son nom et son numéro de téléphone.\n\n" +
@@ -99,7 +99,7 @@ public class GenerateurPowerPointGuide {
                     "• Valider sur son téléphone en toute confiance.\n\n" +
                     "• Les fonds sont crédités sur le compte officiel de la chorale.");
 
-            dessinerCarteFlaticon(ppt, slide2, 640, 125, 260, 350, "✅", COLOR_GOLD, COLOR_AMBER_BG,
+            dessinerCarteFlaticon(ppt, slide2, 640, 125, 260, 350, "🧾", COLOR_GOLD, COLOR_AMBER_BG,
                     "3. Reçu WhatsApp",
                     "PREUVE INSTANTANÉE",
                     "• Reçu officiel généré avec référence unique datée.\n\n" +
@@ -163,14 +163,14 @@ public class GenerateurPowerPointGuide {
 
 
             // =================================================================
-            // SLIDE 5 / 5 : SÉCURITÉ, CLÔTURE & INSTALLATION PWA
+            // SLIDE 5 / 5 : SÉCURITÉ, CLÔTURE & INSTALLATION PWA (AVATAR TRÉSORIÈRE)
             // =================================================================
             XSLFSlide slide5 = ppt.createSlide();
             dessinerEnTeteClaire(slide5, "4. Gouvernance, Clôture & Installation",
                     "Confiance pastorale, transition sereine de bureau et adoption facile sur smartphone");
 
-            dessinerCarteFlaticon(ppt, slide5, 60, 125, 260, 350, "🔐", COLOR_PRIMARY, COLOR_BLUE_BG,
-                    "Rôles Protégés",
+            dessinerCarteFlaticon(ppt, slide5, 60, 125, 260, 350, "AVATAR_TRESORIERE", COLOR_PRIMARY, COLOR_BLUE_BG,
+                    "Rôles & Accès Trésorière",
                     "GOUVERNANCE SEREINE",
                     "• Espace Trésorière :\n" +
                     "  Saisie des entrées/sorties et consultation des soldes.\n\n" +
@@ -196,7 +196,7 @@ public class GenerateurPowerPointGuide {
                     "• L'icône Salve Regina est prête sur le téléphone !");
 
 
-            // Enregistrement des fichiers
+            // Enregistrement des fichiers PPTX (Mise à jour locale uniquement sans déploiement)
             File dossierDocs = new File("c:\\francois\\miracleapp\\salve-regina-pwa\\docs");
             if (!dossierDocs.exists()) dossierDocs.mkdirs();
 
@@ -227,7 +227,7 @@ public class GenerateurPowerPointGuide {
                 }
             }
 
-            System.out.println("SUCCES_GENERATION_5_SLIDES_LUMINEUSES: " + outDoc5.getAbsolutePath());
+            System.out.println("SUCCES_GENERATION_5_SLIDES_AVEC_AVATARS: " + outDoc5.getAbsolutePath());
         }
     }
 
@@ -284,14 +284,13 @@ public class GenerateurPowerPointGuide {
                                        String iconeChar, Color couleurIcone, Color couleurFondIcone,
                                        String titre, String badge, String texte) throws Exception {
 
-        // Carte blanche moderne avec bordure très douce
         XSLFAutoShape carte = slide.createAutoShape();
         carte.setShapeType(org.apache.poi.sl.usermodel.ShapeType.ROUND_RECT);
         carte.setAnchor(new Rectangle(x, y, w, h));
         carte.setFillColor(COLOR_WHITE);
         carte.setLineColor(COLOR_CARD_BORDER);
 
-        // Générer le Flaticon PNG haute résolution circulaire
+        // Générer le Flaticon PNG haute résolution circulaire (avec support avatar vectoriel)
         byte[] iconeBytes = creerImageFlaticon(iconeChar, couleurIcone, couleurFondIcone);
         XSLFPictureData picData = ppt.addPicture(iconeBytes, PictureData.PictureType.PNG);
         XSLFPictureShape pic = slide.createPicture(picData);
@@ -337,26 +336,50 @@ public class GenerateurPowerPointGuide {
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         // Fond cercle pastel
+        Shape cercleExterieur = new Ellipse2D.Double(4, 4, taille - 8, taille - 8);
         g2.setColor(couleurFond);
-        g2.fill(new Ellipse2D.Double(4, 4, taille - 8, taille - 8));
+        g2.fill(cercleExterieur);
 
         // Bordure délicate
         g2.setColor(couleurSymbole);
         g2.setStroke(new BasicStroke(3.0f));
-        g2.draw(new Ellipse2D.Double(4, 4, taille - 8, taille - 8));
+        g2.draw(cercleExterieur);
 
-        // Glyphe / Icône centré
-        g2.setColor(couleurSymbole);
-        Font font = new Font("Segoe UI Emoji", Font.BOLD, 54);
-        g2.setFont(font);
+        if ("AVATAR".equals(symbole)) {
+            // Dessin vectoriel Flaticon Avatar Choriste / Donateur
+            g2.setColor(couleurSymbole);
+            int rTete = 22;
+            g2.fillOval(taille / 2 - rTete, 24, 2 * rTete, 2 * rTete);
 
-        FontMetrics fm = g2.getFontMetrics();
-        int strWidth = fm.stringWidth(symbole);
-        int strHeight = fm.getAscent();
-        int x = (taille - strWidth) / 2;
-        int y = ((taille - fm.getHeight()) / 2) + fm.getAscent() + 2;
+            Shape oldClip = g2.getClip();
+            g2.clip(new Ellipse2D.Double(6, 6, taille - 12, taille - 12));
+            g2.fillOval(taille / 2 - 38, 72, 76, 60);
+            g2.setClip(oldClip);
+        } else if ("AVATAR_TRESORIERE".equals(symbole)) {
+            // Dessin vectoriel Flaticon Avatar Trésorière
+            g2.setColor(couleurSymbole);
+            int rTete = 20;
+            g2.fillOval(taille / 2 - rTete, 28, 2 * rTete, 2 * rTete);
+            g2.fillOval(taille / 2 - 11, 16, 22, 18);
 
-        g2.drawString(symbole, x, y);
+            Shape oldClip = g2.getClip();
+            g2.clip(new Ellipse2D.Double(6, 6, taille - 12, taille - 12));
+            g2.fillOval(taille / 2 - 36, 72, 72, 58);
+            g2.setClip(oldClip);
+        } else {
+            // Glyphe / Icône centré
+            g2.setColor(couleurSymbole);
+            Font font = new Font("Segoe UI Emoji", Font.BOLD, 54);
+            g2.setFont(font);
+
+            FontMetrics fm = g2.getFontMetrics();
+            int strWidth = fm.stringWidth(symbole);
+            int x = (taille - strWidth) / 2;
+            int y = ((taille - fm.getHeight()) / 2) + fm.getAscent() + 2;
+
+            g2.drawString(symbole, x, y);
+        }
+
         g2.dispose();
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
