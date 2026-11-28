@@ -149,17 +149,27 @@ export class VersementService {
     return this.estConnecte() && (this.roleEnMemoire || '').trim().toUpperCase() === 'ROLE_ADMIN';
   }
 
-  verifierSession(): Observable<{ actif: boolean; identifiant?: string; nom?: string; role?: string }> {
+  public getAuthHeaders(): HttpHeaders {
+    const token = this.obtenirToken() || '';
+    return new HttpHeaders({
+      'Authorization': `Bearer ${token}`,
+      'X-Tresorerie-Token': token,
+      'Content-Type': 'application/json'
+    });
+  }
+
+  verifierSession(): Observable<{ actif?: boolean; connecte?: boolean; identifiant?: string; nom?: string; role?: string }> {
     const token = this.tokenEnMemoire;
     if (!token) {
-      return of({ actif: false });
+      return of({ actif: false, connecte: false });
     }
-    return this.http.get<{ actif: boolean; identifiant?: string; nom?: string; role?: string }>(
+    return this.http.get<{ actif?: boolean; connecte?: boolean; identifiant?: string; nom?: string; role?: string }>(
       `${this.authUrl}/session`,
-      { headers: new HttpHeaders({ 'X-Tresorerie-Token': token }) }
+      { headers: this.getAuthHeaders() }
     ).pipe(
       tap(res => {
-        if (res && res.actif) {
+        const estValide = res && (res.actif === true || res.connecte === true);
+        if (estValide) {
           if (res.role) {
             this.roleEnMemoire = res.role.trim();
             try {
@@ -181,23 +191,18 @@ export class VersementService {
               localStorage.setItem(this.CLE_IDENTIFIANT_SESSION, this.identifiantEnMemoire);
             } catch {}
           }
-        } else {
-          this.deconnecter();
         }
       }),
-      catchError(() => {
-        this.deconnecter();
-        return of({ actif: false });
+      catchError((err) => {
+        // Déconnexion uniquement si le serveur répond explicitement 401 Unauthorized
+        if (err?.status === 401) {
+          this.deconnecter();
+          return of({ actif: false, connecte: false });
+        }
+        // En cas de glitch réseau passager, conserver la session locale
+        return of({ actif: true, connecte: true, role: this.roleEnMemoire || 'ROLE_TRESORERIE', nom: this.nomEnMemoire || 'Trésorerie' });
       })
     );
-  }
-
-  public getAuthHeaders(): HttpHeaders {
-    const token = this.obtenirToken() || '';
-    return new HttpHeaders({
-      'X-Tresorerie-Token': token,
-      'Content-Type': 'application/json'
-    });
   }
 
   // =========================================================================

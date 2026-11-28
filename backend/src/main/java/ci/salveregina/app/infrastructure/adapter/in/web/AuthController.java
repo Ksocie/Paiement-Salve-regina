@@ -22,7 +22,7 @@ public class AuthController {
         this.securiteService = securiteService;
     }
 
-    @Operation(summary = "Connexion à l'espace Trésorerie / Administration")
+    @Operation(summary = "Connexion à l'espace Trésorerie / Administration (délivrance JWT)")
     @PostMapping("/connexion")
     public ResponseEntity<ReponseConnexionDto> connexion(@Valid @RequestBody ConnexionDto dto) {
         ReponseConnexionDto reponse = securiteService.authentifier(dto.identifiant(), dto.motDePasse());
@@ -32,21 +32,29 @@ public class AuthController {
         return ResponseEntity.ok(reponse);
     }
 
-    @Operation(summary = "Vérifier la session courante")
+    @Operation(summary = "Vérifier la session courante JWT")
     @GetMapping("/session")
     public ResponseEntity<?> verifierSession(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestHeader(value = "X-Tresorerie-Token", required = false) String token
     ) {
-        if (token == null || token.isBlank()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("connecte", false));
+        String tokenAValider = (authHeader != null && authHeader.startsWith("Bearer "))
+                ? authHeader.substring(7).trim()
+                : token;
+
+        if (tokenAValider == null || tokenAValider.isBlank()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("connecte", false, "actif", false));
         }
-        var optSession = securiteService.obtenirSession(token);
+
+        var optSession = securiteService.obtenirSession(tokenAValider);
         if (optSession.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("connecte", false));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("connecte", false, "actif", false));
         }
+
         var s = optSession.get();
         return ResponseEntity.ok(Map.of(
                 "connecte", true,
+                "actif", true,
                 "identifiant", s.identifiant(),
                 "nom", s.nom(),
                 "role", s.role()
@@ -56,9 +64,13 @@ public class AuthController {
     @Operation(summary = "Déconnexion de la session")
     @PostMapping("/deconnexion")
     public ResponseEntity<?> deconnexion(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestHeader(value = "X-Tresorerie-Token", required = false) String token
     ) {
-        securiteService.deconnecter(token);
+        String clean = (authHeader != null && authHeader.startsWith("Bearer "))
+                ? authHeader.substring(7).trim()
+                : token;
+        securiteService.deconnecter(clean);
         return ResponseEntity.ok(Map.of("succes", true, "message", "Déconnexion effectuée avec succès."));
     }
 }

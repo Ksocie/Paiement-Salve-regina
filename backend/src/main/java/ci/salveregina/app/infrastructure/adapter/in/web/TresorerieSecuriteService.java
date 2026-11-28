@@ -3,9 +3,11 @@ package ci.salveregina.app.infrastructure.adapter.in.web;
 import ci.salveregina.app.infrastructure.adapter.in.web.dto.*;
 import ci.salveregina.app.infrastructure.adapter.out.persistence.entity.CompteTresorierEntity;
 import ci.salveregina.app.infrastructure.adapter.out.persistence.repository.CompteTresorierJpaRepository;
+import ci.salveregina.app.infrastructure.security.jwt.JwtService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,26 +16,22 @@ import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Service de gestion de la sécurité, de l'authentification des Trésorières & Administrateurs
- * et de la gestion des comptes autorisés pour la Chorale Salve Regina.
+ * via Spring Security (BCrypt) et JWT.
  */
 @Service
 public class TresorerieSecuriteService {
 
     private static final Logger log = LoggerFactory.getLogger(TresorerieSecuriteService.class);
-    private static final String SEL_SECURITE = "SALVE_REGINA_SECURE_SALT_2026_";
+    private static final String SEL_SECURITE_LEGACY = "SALVE_REGINA_SECURE_SALT_2026_";
 
     private final CompteTresorierJpaRepository compteRepo;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
     private final String fallbackPin;
-
-    // Stockage en mémoire des sessions actives : Clé = Token, Valeur = SessionUtilisateur
-    private final Map<String, SessionUtilisateur> sessionsActives = new ConcurrentHashMap<>();
 
     public record SessionUtilisateur(
             String token,
@@ -45,14 +43,19 @@ public class TresorerieSecuriteService {
 
     public TresorerieSecuriteService(
             CompteTresorierJpaRepository compteRepo,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
             @Value("${app.tresorerie.pin:202620}") String fallbackPin
     ) {
         this.compteRepo = compteRepo;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
         this.fallbackPin = fallbackPin;
     }
 
     /**
      * Authentifie un utilisateur (Trésorière ou Admin) par son identifiant et son mot de passe.
+     * Utilise BCrypt pour la vérification et délivre un token JWT signé.
      */
     @Transactional
     public ReponseConnexionDto authentifier(String identifiant, String motDePasse) {
@@ -63,7 +66,7 @@ public class TresorerieSecuriteService {
         String idNettoye = identifiant.trim();
         String mdpNettoye = motDePasse.trim();
 
-        // 1. Recherche par identifiant en base
+        // 1. Recherche du compte en base de données
         Optional<CompteTresorierEntity> optCompte = compteRepo.findByIdentifiantIgnoreCase(idNettoye);
         if (optCompte.isPresent()) {
             CompteTresorierEntity compte = optCompte.get();
@@ -72,87 +75,106 @@ public class TresorerieSecuriteService {
                 return new ReponseConnexionDto(false, null, null, null, null, "Ce compte a été suspendu par l'administrateur.");
             }
 
-            String hashAttendu = compte.getMotDePasseHash();
-            String hashSaisi = hacherMotDePasse(mdpNettoye);
+            String hashEnBase = compte.getMotDePasseHash();
+            boolean motDePasseValide = false;
 
-            // Vérification mot de passe haché (ou mot de passe en clair de secours)
-            if (hashAttendu.equals(hashSaisi) || hashAttendu.equals(mdpNettoye)) {
-                // Si stocké en clair, migration immédiate vers le format haché
-                if (hashAttendu.equals(mdpNettoye)) {
-                    compte.setMotDePasseHash(hashSaisi);
+            // A. Vérification BCrypt standard
+            if (hashEnBase != null && (hashEnBase.startsWith("$2a$") || hashEnBase.startsWith("$2b$") || hashEnBase.startsWith("$2y$"))) {
+                motDePasseValide = passwordEncoder.matches(mdpNettoye, hashEnBase);
+            } else {
+                // B. Rétro-compatibilité : Vérification SHA-256 legacy ou mot de passe en clair
+                String legacySha256 = hacherSha256(mdpNettoye);
+                if (legacySha256.equals(hashEnBase) || mdpNettoye.equals(hashEnBase)) {
+                    motDePasseValide = true;
+                    // Migration automatique et immédiate vers le hachage sécurisé BCrypt
+                    compte.setMotDePasseHash(passwordEncoder.encode(mdpNettoye));
+                    log.info("Migration automatique du mot de passe vers BCrypt pour l'utilisateur '{}'", idNettoye);
                 }
+            }
+
+            if (motDePasseValide) {
                 compte.setDateDerniereConnexion(Instant.now());
                 compteRepo.save(compte);
 
-                String token = "SR-SES-" + UUID.randomUUID();
-                Instant expiration = Instant.now().plus(Duration.ofHours(24));
-                sessionsActives.put(token, new SessionUtilisateur(token, compte.getIdentifiant(), compte.getNom(), compte.getRole(), expiration));
-
+                // Génération du jeton JWT sécurisé
+                String tokenJwt = jwtService.genererToken(compte.getIdentifiant(), compte.getNom(), compte.getRole());
                 log.info("Connexion réussie pour {} (Rôle: {})", compte.getIdentifiant(), compte.getRole());
-                return new ReponseConnexionDto(true, token, compte.getNom(), compte.getIdentifiant(), compte.getRole(), "Connexion réussie.");
+
+                return new ReponseConnexionDto(
+                        true,
+                        tokenJwt,
+                        compte.getNom(),
+                        compte.getIdentifiant(),
+                        compte.getRole(),
+                        "Connexion réussie."
+                );
             }
         }
 
         // 2. Fallback de secours PIN configuré
         if (fallbackPin != null && (fallbackPin.equals(mdpNettoye) || fallbackPin.equals(idNettoye))) {
-            String token = "SR-SES-FALLBACK-" + UUID.randomUUID();
-            Instant expiration = Instant.now().plus(Duration.ofHours(24));
-            sessionsActives.put(token, new SessionUtilisateur(token, "tresorerie", "Trésorerie Salve Regina", "ROLE_TRESORERIE", expiration));
-            return new ReponseConnexionDto(true, token, "Trésorerie Salve Regina", "tresorerie", "ROLE_TRESORERIE", "Connexion via code de secours.");
+            String tokenJwt = jwtService.genererToken("tresorerie", "Trésorerie Salve Regina", "ROLE_TRESORERIE");
+            return new ReponseConnexionDto(
+                    true,
+                    tokenJwt,
+                    "Trésorerie Salve Regina",
+                    "tresorerie",
+                    "ROLE_TRESORERIE",
+                    "Connexion via code de secours."
+            );
         }
 
         return new ReponseConnexionDto(false, null, null, null, null, "Identifiant ou mot de passe incorrect.");
     }
 
     /**
-     * Vérifie si un jeton correspond à une session active et valide.
+     * Vérifie si un jeton correspond à une session JWT active et valide.
      */
-    public boolean verifierAcces(String tokenOuPin) {
-        if (tokenOuPin == null || tokenOuPin.isBlank()) {
+    public boolean verifierAcces(String token) {
+        if (token == null || token.isBlank()) {
             return false;
         }
-        String clean = tokenOuPin.trim();
-
-        SessionUtilisateur session = sessionsActives.get(clean);
-        if (session != null) {
-            if (Instant.now().isBefore(session.expiration())) {
-                return true;
-            } else {
-                sessionsActives.remove(clean);
-            }
-        }
-
-        return fallbackPin != null && fallbackPin.equals(clean);
+        String clean = token.startsWith("Bearer ") ? token.substring(7).trim() : token.trim();
+        return jwtService.validerToken(clean) || (fallbackPin != null && fallbackPin.equals(clean));
     }
 
     /**
-     * Vérifie si le jeton appartient à un Administrateur.
+     * Vérifie si le jeton JWT appartient à un Administrateur (ROLE_ADMIN).
      */
     public boolean estAdmin(String token) {
         if (token == null || token.isBlank()) return false;
-        SessionUtilisateur session = sessionsActives.get(token.trim());
-        return session != null && Instant.now().isBefore(session.expiration()) && "ROLE_ADMIN".equalsIgnoreCase(session.role());
+        String clean = token.startsWith("Bearer ") ? token.substring(7).trim() : token.trim();
+        if (!jwtService.validerToken(clean)) return false;
+        String role = jwtService.extraireRole(clean);
+        return "ROLE_ADMIN".equalsIgnoreCase(role);
     }
 
     /**
-     * Obtient les détails de la session courante.
+     * Obtient les détails de la session courante depuis les claims du JWT.
      */
     public Optional<SessionUtilisateur> obtenirSession(String token) {
         if (token == null || token.isBlank()) return Optional.empty();
-        SessionUtilisateur session = sessionsActives.get(token.trim());
-        if (session != null && Instant.now().isBefore(session.expiration())) {
-            return Optional.of(session);
+        String clean = token.startsWith("Bearer ") ? token.substring(7).trim() : token.trim();
+
+        if (jwtService.validerToken(clean)) {
+            String identifiant = jwtService.extraireIdentifiant(clean);
+            String nom = jwtService.extraireNom(clean);
+            String role = jwtService.extraireRole(clean);
+            return Optional.of(new SessionUtilisateur(clean, identifiant, nom, role, Instant.now().plus(Duration.ofDays(7))));
         }
+
+        if (fallbackPin != null && fallbackPin.equals(clean)) {
+            return Optional.of(new SessionUtilisateur(clean, "tresorerie", "Trésorerie Salve Regina", "ROLE_TRESORERIE", Instant.now().plus(Duration.ofDays(1))));
+        }
+
         return Optional.empty();
     }
 
     /**
-     * Déconnecte une session.
+     * Déconnexion (avec JWT stateless, l'invalidation est gérée côté client).
      */
     public void deconnecter(String token) {
-        if (token != null) {
-            sessionsActives.remove(token.trim());
-        }
+        // En stateless JWT, le jeton est simplement supprimé du client
     }
 
     // =========================================================================
@@ -175,12 +197,15 @@ public class TresorerieSecuriteService {
         }
 
         String role = (dto.role() != null && !dto.role().isBlank()) ? dto.role().trim().toUpperCase() : "ROLE_TRESORERIE";
+        if (!"ROLE_ADMIN".equals(role)) {
+            role = "ROLE_TRESORERIE";
+        }
 
         CompteTresorierEntity entity = CompteTresorierEntity.builder()
                 .identifiant(idNettoye)
                 .nom(dto.nom().trim())
                 .telephone(dto.telephone() != null ? dto.telephone().trim() : null)
-                .motDePasseHash(hacherMotDePasse(dto.motDePasse().trim()))
+                .motDePasseHash(passwordEncoder.encode(dto.motDePasse().trim()))
                 .role(role)
                 .actif(true)
                 .dateCreation(Instant.now())
@@ -196,12 +221,6 @@ public class TresorerieSecuriteService {
 
         compte.setActif(!compte.isActif());
         CompteTresorierEntity saved = compteRepo.save(compte);
-
-        // Si désactivé, invalider les sessions actives de ce compte
-        if (!saved.isActif()) {
-            sessionsActives.entrySet().removeIf(entry -> entry.getValue().identifiant().equalsIgnoreCase(saved.getIdentifiant()));
-        }
-
         return CompteDto.depuisEntity(saved);
     }
 
@@ -213,11 +232,8 @@ public class TresorerieSecuriteService {
         CompteTresorierEntity compte = compteRepo.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Compte introuvable (ID: " + id + ")"));
 
-        compte.setMotDePasseHash(hacherMotDePasse(nouveauMdp.trim()));
+        compte.setMotDePasseHash(passwordEncoder.encode(nouveauMdp.trim()));
         compteRepo.save(compte);
-
-        // Invalider les sessions en cours pour forcer la reconnexion avec le nouveau mot de passe
-        sessionsActives.entrySet().removeIf(entry -> entry.getValue().identifiant().equalsIgnoreCase(compte.getIdentifiant()));
     }
 
     @Transactional
@@ -232,13 +248,12 @@ public class TresorerieSecuriteService {
         }
 
         compteRepo.delete(compte);
-        sessionsActives.entrySet().removeIf(entry -> entry.getValue().identifiant().equalsIgnoreCase(compte.getIdentifiant()));
     }
 
-    public static String hacherMotDePasse(String mdp) {
+    public static String hacherSha256(String mdp) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] hash = md.digest((SEL_SECURITE + mdp).getBytes(StandardCharsets.UTF_8));
+            byte[] hash = md.digest((SEL_SECURITE_LEGACY + mdp).getBytes(StandardCharsets.UTF_8));
             StringBuilder hexString = new StringBuilder();
             for (byte b : hash) {
                 String hex = Integer.toHexString(0xff & b);
@@ -247,7 +262,7 @@ public class TresorerieSecuriteService {
             }
             return hexString.toString();
         } catch (Exception e) {
-            throw new RuntimeException("Erreur de hachage du mot de passe", e);
+            throw new RuntimeException("Erreur de hachage SHA-256", e);
         }
     }
 }

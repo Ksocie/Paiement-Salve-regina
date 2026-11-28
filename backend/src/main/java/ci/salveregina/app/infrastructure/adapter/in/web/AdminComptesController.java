@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,12 +17,23 @@ import java.util.Map;
 @Tag(name = "Administration des Comptes", description = "Gestion des comptes des trésorières (réservé à l'administrateur)")
 @RestController
 @RequestMapping("/api/admin/comptes")
+@PreAuthorize("hasRole('ADMIN')")
 public class AdminComptesController {
 
     private final TresorerieSecuriteService securiteService;
 
     public AdminComptesController(TresorerieSecuriteService securiteService) {
         this.securiteService = securiteService;
+    }
+
+    private String extraireToken(String authHeader, String xToken) {
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            return authHeader.substring(7).trim();
+        }
+        if (xToken != null && !xToken.isBlank()) {
+            return xToken.startsWith("Bearer ") ? xToken.substring(7).trim() : xToken.trim();
+        }
+        return null;
     }
 
     private boolean verifierEstAdmin(String token) {
@@ -31,9 +43,11 @@ public class AdminComptesController {
     @Operation(summary = "Lister tous les comptes trésorières")
     @GetMapping
     public ResponseEntity<?> listerComptes(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestHeader(value = "X-Tresorerie-Token", required = false) String token
     ) {
-        if (!verifierEstAdmin(token)) {
+        String cleanToken = extraireToken(authHeader, token);
+        if (!verifierEstAdmin(cleanToken)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("erreur", "Accès refusé", "message", "Seul l'administrateur peut consulter la liste des comptes."));
         }
@@ -44,10 +58,12 @@ public class AdminComptesController {
     @Operation(summary = "Créer un nouveau compte trésorière")
     @PostMapping
     public ResponseEntity<?> creerCompte(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestHeader(value = "X-Tresorerie-Token", required = false) String token,
             @Valid @RequestBody CreerCompteDto dto
     ) {
-        if (!verifierEstAdmin(token)) {
+        String cleanToken = extraireToken(authHeader, token);
+        if (!verifierEstAdmin(cleanToken)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("erreur", "Accès refusé", "message", "Seul l'administrateur peut créer des comptes trésorières."));
         }
@@ -62,10 +78,12 @@ public class AdminComptesController {
     @Operation(summary = "Activer ou suspendre un compte trésorière")
     @PatchMapping("/{id}/toggle")
     public ResponseEntity<?> toggleStatut(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestHeader(value = "X-Tresorerie-Token", required = false) String token,
             @PathVariable Long id
     ) {
-        if (!verifierEstAdmin(token)) {
+        String cleanToken = extraireToken(authHeader, token);
+        if (!verifierEstAdmin(cleanToken)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("erreur", "Accès refusé", "message", "Action réservée à l'administrateur."));
         }
@@ -80,11 +98,13 @@ public class AdminComptesController {
     @Operation(summary = "Réinitialiser le mot de passe d'une trésorière")
     @PostMapping("/{id}/reinitialiser-mdp")
     public ResponseEntity<?> reinitialiserMotDePasse(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestHeader(value = "X-Tresorerie-Token", required = false) String token,
             @PathVariable Long id,
             @Valid @RequestBody ReinitialiserMotDePasseDto dto
     ) {
-        if (!verifierEstAdmin(token)) {
+        String cleanToken = extraireToken(authHeader, token);
+        if (!verifierEstAdmin(cleanToken)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("erreur", "Accès refusé", "message", "Action réservée à l'administrateur."));
         }
@@ -99,17 +119,19 @@ public class AdminComptesController {
     @Operation(summary = "Supprimer un compte trésorière")
     @DeleteMapping("/{id}")
     public ResponseEntity<?> supprimerCompte(
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestHeader(value = "X-Tresorerie-Token", required = false) String token,
             @PathVariable Long id
     ) {
-        if (!verifierEstAdmin(token)) {
+        String cleanToken = extraireToken(authHeader, token);
+        if (!verifierEstAdmin(cleanToken)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("erreur", "Accès refusé", "message", "Action réservée à l'administrateur."));
         }
         try {
-            securiteService.supprimerCompte(id, token);
+            securiteService.supprimerCompte(id, cleanToken);
             return ResponseEntity.ok(Map.of("succes", true, "message", "Compte supprimé avec succès."));
-        } catch (IllegalStateException | IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             return ResponseEntity.badRequest().body(Map.of("erreur", e.getMessage()));
         }
     }

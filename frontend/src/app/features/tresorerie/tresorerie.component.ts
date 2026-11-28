@@ -146,7 +146,7 @@ export class TresorerieComponent implements OnInit {
     // Valider la session côté backend pour garantir que le rôle et le jeton sont à jour
     this.versementService.verifierSession().subscribe({
       next: (res) => {
-        if (!res.actif) {
+        if (res && res.actif === false && res.connecte === false) {
           this.router.navigate(['/connexion'], { queryParams: { returnUrl: '/tresorerie' } });
           return;
         }
@@ -154,8 +154,10 @@ export class TresorerieComponent implements OnInit {
           this.changerPage('SOLDES');
         }
       },
-      error: () => {
-        this.router.navigate(['/connexion'], { queryParams: { returnUrl: '/tresorerie' } });
+      error: (err) => {
+        if (err?.status === 401) {
+          this.router.navigate(['/connexion'], { queryParams: { returnUrl: '/tresorerie' } });
+        }
       }
     });
 
