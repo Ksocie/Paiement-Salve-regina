@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Plan - Chorale Salve Regina</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 20mm;
+    }
+    body {
+      font-family: 'Segoe UI', Calibri, -apple-system, Roboto, sans-serif;
+      color: #1f2937;
+      line-height: 1.6;
+      background: #f9fafb;
+      margin: 0;
+      padding: 20px;
+    }
+    .document-container {
+      max-width: 850px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 40px 50px;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+    .cover {
+      text-align: center;
+      padding: 60px 20px 80px 20px;
+      border-bottom: 2px solid #e5e7eb;
+      page-break-after: always;
+    }
+    .motto {
+      font-family: 'Georgia', serif;
+      font-style: italic;
+      color: #b45309;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .parish {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6b7280;
+      text-transform: uppercase;
+      margin-top: 5px;
+      letter-spacing: 0.5px;
+    }
+    h1.title {
+      font-family: 'Georgia', serif;
+      color: #1e3a8a;
+      font-size: 32px;
+      margin-top: 40px;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+    .subtitle {
+      color: #b45309;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 40px;
+    }
+    .jubilee-box {
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 20px;
+      max-width: 600px;
+      margin: 0 auto 50px auto;
+    }
+    .jubilee-box h3 {
+      color: #b45309;
+      font-size: 14px;
+      margin: 0 0 8px 0;
+      text-transform: uppercase;
+    }
+    .jubilee-box p {
+      font-size: 13px;
+      color: #1f2937;
+      margin: 0;
+    }
+    .meta-box {
+      font-size: 12px;
+      color: #6b7280;
+      line-height: 1.8;
+    }
+    h2.section-title {
+      font-family: 'Georgia', serif;
+      color: #1e3a8a;
+      font-size: 20px;
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 6px;
+      margin-top: 40px;
+      margin-bottom: 18px;
+    }
+    h3.sub-title {
+      color: #b45309;
+      font-size: 15px;
+      margin-top: 22px;
+      margin-bottom: 8px;
+    }
+    p {
+      font-size: 14px;
+      text-align: justify;
+      margin-bottom: 12px;
+    }
+    ul {
+      font-size: 14px;
+      padding-left: 20px;
+      margin-bottom: 15px;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 13px;
+    }
+    th {
+      background: #1e3a8a;
+      color: #ffffff;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid #1e3a8a;
+    }
+    td {
+      padding: 9px 12px;
+      border: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background: #f9fafb;
+    }
+    .highlight-row td {
+      background: #e0e7ff !important;
+      font-weight: bold;
+      color: #1e3a8a;
+    }
+    .signatures-table td {
+      border: none;
+      padding: 40px 10px 10px 10px;
+      text-align: center;
+      background: transparent !important;
+    }
+    .signatures-table .line {
+      border-top: 1px solid #9ca3af;
+      margin-top: 50px;
+      padding-top: 8px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .print-button {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 20px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      border: none;
+      cursor: pointer;
+    }
+    .print-button:hover {
+      background: #1d4ed8;
+    }
+    @media print {
+      body {
+        background: transparent;
+        padding: 0;
+      }
+      .document-container {
+        box-shadow: none;
+        padding: 0;
+      }
+      .print-button {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="print-button" onclick="window.print()">Imprimer / Sauvegarder en PDF</button>
+
+  <div class="document-container">
+    <!-- PAGE DE GARDE -->
+    <div class="cover">
+      <div class="motto">« QUI BENE CANTAT, BIS ORAT »</div>
+      <div class="parish">Paroisse Saint-Jean • Archidiocèse d'Abidjan</div>
+
+      <h1 class="title">BUSINESS PLAN STRATÉGIQUE</h1>
+      <div class="subtitle">Solution Digitale de Collecte de Dons, Cotisations & Gouvernance Financière</div>
+
+      <div class="jubilee-box">
+        <h3>Célébration du Grand Jubilé — 20 Ans de Grâce (2006 - 2026)</h3>
+        <p>Numérisation, inclusion financière Mobile Money et transparence comptable certifiée pour la Chorale Salve Regina.</p>
+      </div>
+
+      <div class="meta-box">
+        <strong>Porteur du projet :</strong> Bureau Exécutif & Trésorerie Salve Regina<br>
+        <strong>Date de publication :</strong> Novembre 2026 • Version 2.0 Officielle<br>
+        <strong>Technologie :</strong> PWA Mobile-First • Spring Boot 4 • Spring Security • JWT • Mobile Money
+      </div>
+    </div>
+
+    <!-- SOMMAIRE -->
+    <h2 class="section-title">SOMMAIRE EXÉCUTIF</h2>
+    <ul>
+      <li><strong>1. Executive Summary & Synthèse du Projet</strong></li>
+      <li><strong>2. Présentation de la Chorale Salve Regina & Contexte des 20 Ans</strong></li>
+      <li><strong>3. Problématique du Financement Liturgique & Analyse Comparative</strong></li>
+      <li><strong>4. La Solution Digitale : Progressive Web App (PWA) Mobile-First</strong></li>
+      <li><strong>5. Architecture Technique & Sécurité des Données (Spring Security, JWT, BCrypt)</strong></li>
+      <li><strong>6. Modèle Économique & Stratégie de Pérennisation</strong></li>
+      <li><strong>7. Plan Financier & Projections de Collecte sur 3 Ans</strong></li>
+      <li><strong>8. Analyse des Risques & Plan de Continuité Opérationnelle</strong></li>
+      <li><strong>9. Modalités de Gouvernance & Rôles Organisationnels</strong></li>
+      <li><strong>10. Conclusion & Validation du Bureau</strong></li>
+    </ul>
+
+    <!-- SECTION 1 -->
+    <h2 class="section-title">1. EXECUTIVE SUMMARY (RÉSUMÉ EXÉCUTIF)</h2>
+    <h3 class="sub-title">1.1 Vision & Ambition</h3>
+    <p>Faire de la Chorale Salve Regina une institution de référence en Côte d'Ivoire dans la gestion financière liturgique, alliant piété, excellence musicale et intégrité comptable. L'objectif est d'assurer une totale autonomie budgétaire pour le Jubilé des 20 Ans et les décennies futures, grâce à la numérisation intégrale des cotisations, dons d'offrandes et aides fraternelles.</p>
+
+    <h3 class="sub-title">1.2 Le Constat & L'Opportunité</h3>
+    <p>Dans le modèle historique, plus de 90% des ressources étaient perçues sous forme de pièces et billets. Ce mode de fonctionnement entraînait des pertes de dons (fidèles sans liquidités lors des messes), l'exclusion de la diaspora et des bienfaiteurs distants, ainsi qu'une lourde charge manuelle de suivi pour les trésorières.</p>
+
+    <h3 class="sub-title">1.3 La Solution Déployée</h3>
+    <p>Une application Web Progressive (PWA) mobile-first, directement accessible via QR Code ou lien internet sans barrière de téléchargement sur les stores. Elle permet un paiement instantané par Mobile Money (Wave, Orange Money, MTN, Moov), génère un reçu officiel numérique certifié et met à la disposition du Bureau un back-office étanche avec gestion des décaissements et exports comptables Excel (.xlsx).</p>
+
+    <!-- SECTION 2 -->
+    <h2 class="section-title">2. PRÉSENTATION DE L'ORGANISATION & CONTEXTE</h2>
+    <p>Fondée à la Paroisse Saint-Jean d'Abidjan, la Chorale Salve Regina rassemble plus de 80 choristes actifs au service de l'animation liturgique solennelle et des grands temps de la vie paroissiale.</p>
+
+    <h3 class="sub-title">2.1 Typologie des Acteurs & Pupitres</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Pupitre / Segment</th>
+          <th>Rôle Liturgique</th>
+          <th>Contribution au Projet</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Soprano</strong></td>
+          <td>Chants aigus, mélodies principales</td>
+          <td>Cotisations régulières & mobilisation famille</td>
+        </tr>
+        <tr>
+          <td><strong>Alto</strong></td>
+          <td>Harmonisation vocale intermédiaire</td>
+          <td>Relais d'onboarding paroissial</td>
+        </tr>
+        <tr>
+          <td><strong>Ténor</strong></td>
+          <td>Polyphonie masculine aiguë</td>
+          <td>Coordination technique et logistique</td>
+        </tr>
+        <tr>
+          <td><strong>Basse</strong></td>
+          <td>Assise harmonique et profondeur</td>
+          <td>Appui aux actions sociales et mécénat</td>
+        </tr>
+        <tr>
+          <td><strong>Direction (Maestro)</strong></td>
+          <td>Direction musicale et liturgie</td>
+          <td>Définition des besoins partitions & équipement</td>
+        </tr>
+        <tr>
+          <td><strong>Fidèles & Bienfaiteurs</strong></td>
+          <td>Soutien et assemblée paroissiale</td>
+          <td>Donateurs réguliers et donateurs d'honneur</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 3 -->
+    <h2 class="section-title">3. ANALYSE DU MARCHÉ & ÉTAT DES PRATIQUES</h2>
+    <p>La digitalisation des quêtes et dons religieux en Afrique de l'Ouest connaît une croissance majeure portée par le taux de pénétration record du Mobile Money (plus de 85% des adultes équipés en Côte d'Ivoire).</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Critères</th>
+          <th>Quêtes & Cash traditionnel</th>
+          <th>Virement bancaire classique</th>
+          <th>Solution Salve Regina PWA</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Délai de réalisation</strong></td>
+          <td>Immédiat mais limité au liquide</td>
+          <td>24h à 72h (fastidieux)</td>
+          <td>Instantané en 20 secondes</td>
+        </tr>
+        <tr>
+          <td><strong>Accessibilité Diaspora</strong></td>
+          <td>Impossible sans mandataire</td>
+          <td>Frais élevés et formalités</td>
+          <td>Totale via simple lien URL</td>
+        </tr>
+        <tr>
+          <td><strong>Reçu / Justificatif</strong></td>
+          <td>Inexistant ou carnet papier</td>
+          <td>Relevé bancaire impersonnel</td>
+          <td>Reçu officiel numérique scellé</td>
+        </tr>
+        <tr>
+          <td><strong>Erreurs de caisse</strong></td>
+          <td>Fréquentes (pertes, écarts)</td>
+          <td>Faibles mais rigides</td>
+          <td>Zéro écart (validation serveur)</td>
+        </tr>
+        <tr>
+          <td><strong>Traçabilité Trésorerie</strong></td>
+          <td>Cahier manuscrit hebdomadaire</td>
+          <td>Extraction bancaire mensuelle</td>
+          <td>Bilan & Export Excel en 1 clic</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 4 -->
+    <h2 class="section-title">4. MODÈLE ÉCONOMIQUE & CRÉATION DE VALEUR</h2>
+    <h3 class="sub-title">4.1 Modèle Interne (Paroisse & Chorale)</h3>
+    <ul>
+      <li>Augmentation estimée de <strong>+40% à +65%</strong> des collectes de dons lors des messes solennelles et concerts grâce à la suppression de la barrière du liquide.</li>
+      <li>Discipline financière accrue sur les cotisations mensuelles avec suivi clair par pupitre.</li>
+      <li>Gain de <strong>15 à 20 heures</strong> par mois pour l'équipe de trésorerie sur la saisie manuelle et les contrôles de caisse.</li>
+      <li>Ségrégation stricte des budgets : le Solde Général (fonctionnement) et le Fonds de Soutien (entraide sociale) sont totalement étanches.</li>
+    </ul>
+
+    <h3 class="sub-title">4.2 Potentiel de Déploiement B2B / Paroissial (Modèle SaaS)</h3>
+    <p>L'architecture technique est conçue pour être dupliquée auprès d'autres chorales ou communautés du diocèse sous la forme d'un service d'abonnement clé en main (15 000 à 35 000 FCFA/mois) ou commissionné (1.0% sur les collectes exceptionnelles), générant une rente de maintenance et de développement continu.</p>
+
+    <!-- SECTION 5 -->
+    <h2 class="section-title">5. ARCHITECTURE TECHNIQUE & SÉCURITÉ DES DONNÉES</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Composant</th>
+          <th>Technologie Retenue</th>
+          <th>Bénéfice Stratégique</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Interface Utilisateur</strong></td>
+          <td>Angular 19 (PWA Standalone)</td>
+          <td>Mobile-first, pas de téléchargement store, rapide</td>
+        </tr>
+        <tr>
+          <td><strong>Cœur Métier API</strong></td>
+          <td>Spring Boot 4 / Java 21 LTS</td>
+          <td>Robustesse, typage strict, architecture hexagonale</td>
+        </tr>
+        <tr>
+          <td><strong>Contrôle d'Accès</strong></td>
+          <td>Spring Security 6 + JWT</td>
+          <td>Authentification sans état, protection des API sensibles</td>
+        </tr>
+        <tr>
+          <td><strong>Sécurité Mots de Passe</strong></td>
+          <td>BCrypt (Salage cryptographique)</td>
+          <td>Protection infalsifiable contre le vol d'identifiants</td>
+        </tr>
+        <tr>
+          <td><strong>Base de Données</strong></td>
+          <td>PostgreSQL Cloud Managée</td>
+          <td>Conformité ACID, sauvegardes régulières</td>
+        </tr>
+        <tr>
+          <td><strong>Reporting & Audit</strong></td>
+          <td>Apache POI 5.3 (Excel .xlsx)</td>
+          <td>Génération de bilans multipages auditables</td>
+        </tr>
+        <tr>
+          <td><strong>Paiement Mobile</strong></td>
+          <td>GeniusPay (Wave, Orange, MTN)</td>
+          <td>Multi-opérateurs intégré, webhooks temps réel</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 6 -->
+    <h2 class="section-title">6. PLAN FINANCIER & PRÉVISIONS BUDGÉTAIRES (3 ANS)</h2>
+    <h3 class="sub-title">6.1 Structure des Charges Fixes Annuelles (OPEX)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Poste de Dépense</th>
+          <th>Périodicité</th>
+          <th>Coût Unitaire</th>
+          <th>Total Annuel (FCFA)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Hébergement Application & API (Render)</td>
+          <td>Mensuel</td>
+          <td>4 500 FCFA</td>
+          <td>54 000 FCFA</td>
+        </tr>
+        <tr>
+          <td>Base de Données Managée (Render)</td>
+          <td>Mensuel</td>
+          <td>4 500 FCFA</td>
+          <td>54 000 FCFA</td>
+        </tr>
+        <tr>
+          <td>Nom de domaine officiel sécurisé (.ci / .org)</td>
+          <td>Annuel</td>
+          <td>15 000 FCFA</td>
+          <td>15 000 FCFA</td>
+        </tr>
+        <tr>
+          <td>Supports physiques QR Code (Kakemonos, badges)</td>
+          <td>Ponctuel</td>
+          <td>50 000 FCFA</td>
+          <td>50 000 FCFA</td>
+        </tr>
+        <tr class="highlight-row">
+          <td colspan="3">TOTAL OPEX ANNUEL</td>
+          <td>173 000 FCFA</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub-title">6.2 Projections de Collectes Financières (Hypothèse Prudente)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Source de Collecte</th>
+          <th>Volume de Contributeurs</th>
+          <th>Montant Moyen</th>
+          <th>Prévision Annuelle</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Cotisations ordinaires choristes</td>
+          <td>80 choristes × 12 mois</td>
+          <td>2 500 FCFA / mois</td>
+          <td>2 400 000 FCFA</td>
+        </tr>
+        <tr>
+          <td>Fonds de soutien fraternel</td>
+          <td>80 choristes × 12 mois</td>
+          <td>1 000 FCFA / mois</td>
+          <td>960 000 FCFA</td>
+        </tr>
+        <tr>
+          <td>Dons libres des messes du dimanche</td>
+          <td>25 dons / semaine × 52</td>
+          <td>2 000 FCFA / don</td>
+          <td>2 600 000 FCFA</td>
+        </tr>
+        <tr>
+          <td>Collecte d'honneur Concert Jubilé 20 Ans</td>
+          <td>Événement spécial 2026</td>
+          <td>Variable</td>
+          <td>2 500 000 FCFA</td>
+        </tr>
+        <tr>
+          <td>Bienfaiteurs d'honneur & Diaspora</td>
+          <td>20 donateurs majeurs</td>
+          <td>50 000 FCFA / an</td>
+          <td>1 000 000 FCFA</td>
+        </tr>
+        <tr class="highlight-row">
+          <td colspan="3">TOTAL REVENUS BRUTS PROJETÉS</td>
+          <td>9 460 000 FCFA</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub-title">6.3 Synthèse du Compte de Résultat d'Exploitation</h3>
+    <table>
+      <tbody>
+        <tr>
+          <td>Total des flux collectés bruts</td>
+          <td style="text-align: right; font-weight: bold;">9 460 000 FCFA</td>
+        </tr>
+        <tr>
+          <td>Frais de transaction Mobile Money (estimés à 1.8%)</td>
+          <td style="text-align: right; color: #dc2626;">- 170 280 FCFA</td>
+        </tr>
+        <tr>
+          <td>Coûts opérationnels serveurs & nom de domaine (OPEX)</td>
+          <td style="text-align: right; color: #dc2626;">- 173 000 FCFA</td>
+        </tr>
+        <tr class="highlight-row">
+          <td>RÉSULTAT NET DISPONIBLE POUR LES ŒUVRES & LE JUBILÉ</td>
+          <td style="text-align: right;">9 116 720 FCFA</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 7 -->
+    <h2 class="section-title">7. ANALYSE DES RISQUES & STRATÉGIE D'ATTÉNUATION</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Risque Identifié</th>
+          <th>Niveau</th>
+          <th>Plan d'Action Préventif & Curatif</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Réticence au digital des fidèles aînés</td>
+          <td>Moyen</td>
+          <td>Assistance par de jeunes choristes aux sorties de messe ; maintien de l'option espèces si nécessaire.</td>
+        </tr>
+        <tr>
+          <td>Panne temporaire d'un réseau Mobile Money</td>
+          <td>Faible</td>
+          <td>Passerelle multi-réseaux (Wave, Orange, MTN, Moov) permettant un basculement instantané.</td>
+        </tr>
+        <tr>
+          <td>Sécurité des comptes trésorières</td>
+          <td>Élevé</td>
+          <td>Ségrégation des rôles Admin/Trésorière, mots de passe BCrypt et révocation de session en 1 clic.</td>
+        </tr>
+        <tr>
+          <td>Absence de réseau dans la nef de l'église</td>
+          <td>Moyen</td>
+          <td>Mise en cache PWA des QR Codes et des coordonnées de paiement pour scan en différé.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 8 -->
+    <h2 class="section-title">8. MODALITÉS DE GOUVERNANCE & VALIDATION DU BUREAU</h2>
+    <p>La mise en œuvre et le suivi des fonds collectés via l'application sont placés sous la responsabilité conjointe du Bureau de la Chorale Salve Regina et du Conseil Pastoral Paroissial.</p>
+
+    <table class="signatures-table">
+      <tr>
+        <td style="width: 50%;">
+          Pour le Bureau Exécutif :
+          <div class="line">Le / La Président(e) de la Chorale</div>
+        </td>
+        <td style="width: 50%;">
+          Pour la Trésorerie & les Finances :
+          <div class="line">La Trésorière Principale</div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+</body>
+</html>
