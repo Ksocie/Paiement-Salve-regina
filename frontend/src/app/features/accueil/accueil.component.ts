@@ -336,8 +336,10 @@ export class AccueilComponent implements OnInit {
   chargerRubriquesOptions(): void {
     this.versementService.listerRubriquesOptions().subscribe({
       next: (options) => {
+        this.rubriquesOptions = options || [];
+
         // 1. Actions Sociales
-        const soc = options.filter(o => o.typeRubrique === 'ACTION_SOCIALE' && o.actif !== false);
+        const soc = (options || []).filter(o => o.typeRubrique === 'ACTION_SOCIALE' && o.actif !== false);
         if (soc.length > 0) {
           this.sousOptionsSocialeDynamiques = soc.map(s => ({
             libelle: s.titre,
@@ -382,17 +384,29 @@ export class AccueilComponent implements OnInit {
   }
 
   get commentaireSocialConfigure(): string {
-    const opt = this.rubriquesOptions.find(o => o.typeRubrique === 'ACTION_SOCIALE' && o.titre === this.sousOptionSociale);
+    if (!this.sousOptionSociale) return '';
+    const opt = this.rubriquesOptions.find(o =>
+      o.typeRubrique === 'ACTION_SOCIALE' &&
+      o.titre?.trim().toLowerCase() === this.sousOptionSociale.trim().toLowerCase()
+    );
     return opt?.description || '';
   }
 
   get commentaireCaritatifConfigure(): string {
-    const opt = this.rubriquesOptions.find(o => o.typeRubrique === 'ACTION_CARITATIVE' && o.titre === this.sousOptionCaritative);
+    if (!this.sousOptionCaritative) return '';
+    const opt = this.rubriquesOptions.find(o =>
+      o.typeRubrique === 'ACTION_CARITATIVE' &&
+      o.titre?.trim().toLowerCase() === this.sousOptionCaritative.trim().toLowerCase()
+    );
     return opt?.description || '';
   }
 
   get commentaireEvenementConfigure(): string {
-    const opt = this.rubriquesOptions.find(o => o.typeRubrique === 'EVENEMENT' && o.titre === this.sousOptionEvenement);
+    if (!this.sousOptionEvenement) return '';
+    const opt = this.rubriquesOptions.find(o =>
+      o.typeRubrique === 'EVENEMENT' &&
+      o.titre?.trim().toLowerCase() === this.sousOptionEvenement.trim().toLowerCase()
+    );
     return opt?.description || '';
   }
 

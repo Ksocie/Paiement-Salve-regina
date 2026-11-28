@@ -115,22 +115,35 @@
       <span>Paiement annulé (délai de 5 minutes dépassé sans validation).</span>
     </div>
 
-    <!-- Action buttons (Print / Share) -->
-    <div class="flex gap-2">
+    <!-- Action buttons (Share Image / Print / Download PNG) -->
+    <div class="flex flex-col gap-2 pt-1">
       <button
         type="button"
-        (click)="imprimer()"
-        class="flex-1 py-2.5 px-3 rounded-xl bg-surface-container text-on-surface font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-surface-variant transition-colors">
-        <span class="material-symbols-outlined text-[16px]">print</span>
-        Imprimer / PDF
+        [disabled]="enPartage"
+        (click)="partagerImage()"
+        class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50">
+        <span *ngIf="enPartage" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+        <span *ngIf="!enPartage" class="material-symbols-outlined text-[18px]">share</span>
+        <span>{{ enPartage ? 'Génération de l\'image...' : 'Partager l\'image du reçu (WhatsApp)' }}</span>
       </button>
-      <button
-        type="button"
-        (click)="partager()"
-        class="flex-1 py-2.5 px-3 rounded-xl bg-primary text-on-primary font-bold text-xs flex items-center justify-center gap-1.5 shadow-md hover:bg-primary-container transition-colors">
-        <span class="material-symbols-outlined text-[16px]">share</span>
-        Partager
-      </button>
+
+      <div class="flex gap-2">
+        <button
+          type="button"
+          (click)="imprimer()"
+          class="flex-1 py-2.5 px-3 rounded-xl bg-surface-container text-on-surface font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-surface-variant transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">print</span>
+          Imprimer / PDF
+        </button>
+
+        <button
+          type="button"
+          (click)="telechargerImage()"
+          class="flex-1 py-2.5 px-3 rounded-xl bg-surface-container-high text-on-surface font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-surface-container-highest transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">image</span>
+          Image PNG
+        </button>
+      </div>
     </div>
   </div>
 </div>
