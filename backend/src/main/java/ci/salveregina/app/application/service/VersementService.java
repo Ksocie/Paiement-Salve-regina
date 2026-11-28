@@ -175,9 +175,12 @@ public class VersementService implements
         try {
             JsonNode root = objectMapper.readTree(payloadBrut);
             String event = root.path("event").asText("");
-            JsonNode data = root.path("data");
+            JsonNode data = root.has("data") ? root.path("data") : root;
             String referencePasserelle = data.path("reference").asText("");
             String statutGenius = data.path("status").asText("");
+            if (statutGenius.isBlank() && data.has("statut")) {
+                statutGenius = data.path("statut").asText("");
+            }
 
             if (referencePasserelle.isBlank()) {
                 referencePasserelle = root.path("reference").asText("");
@@ -185,7 +188,27 @@ public class VersementService implements
 
             log.info("Webhook décodé - Event: {}, Ref: {}, Status: {}", event, referencePasserelle, statutGenius);
 
-            Optional<Versement> optVersement = persistencePort.trouverParReferencePasserelle(referencePasserelle);
+            Optional<Versement> optVersement = Optional.empty();
+            if (!referencePasserelle.isBlank()) {
+                optVersement = persistencePort.trouverParReferencePasserelle(referencePasserelle);
+                if (optVersement.isEmpty()) {
+                    optVersement = persistencePort.trouverParReference(referencePasserelle);
+                }
+            }
+
+            if (optVersement.isEmpty() && data.has("metadata")) {
+                String refVersementMeta = data.path("metadata").path("reference_versement").asText("");
+                if (!refVersementMeta.isBlank()) {
+                    optVersement = persistencePort.trouverParReference(refVersementMeta);
+                }
+            }
+
+            if (optVersement.isEmpty() && data.has("id")) {
+                String idTrans = data.path("id").asText("");
+                if (!idTrans.isBlank()) {
+                    optVersement = persistencePort.trouverParReferencePasserelle(idTrans);
+                }
+            }
             if (optVersement.isPresent()) {
                 Versement versement = optVersement.get();
                 appliquerMiseAJourStatut(versement, statutGenius);

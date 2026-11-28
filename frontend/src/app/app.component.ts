@@ -8,15 +8,7 @@ import { QrModalComponent } from './shared/components/qr-modal/qr-modal.componen
   selector: 'app-root',
   standalone: true,
   imports: [CommonModule, RouterModule, HeaderComponent, QrModalComponent],
-  template: `
-    <div class="flex flex-col min-h-screen bg-surface font-body-md text-on-surface">
-      <app-header></app-header>
-      <main class="flex-1 relative w-full pt-16 pb-8 bg-surface">
-        <router-outlet></router-outlet>
-      </main>
-      <app-qr-modal></app-qr-modal>
-    </div>
-  `
+  templateUrl: './app.component.html'
 })
 export class AppComponent {
   title = 'Chorale Salve Regina';

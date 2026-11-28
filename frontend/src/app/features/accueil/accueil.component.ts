@@ -1,283 +1,18 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { PwaService } from '../../core/services/pwa.service';
 import { VersementService } from '../../core/services/versement.service';
-import { CreerVersementDto, MotifVersement, OperateurPaiement, Pupitre, Versement } from '../../core/models/versement.model';
+import { CreerVersementDto, MotifVersement, OperateurPaiement, Pupitre, RubriqueOption, Versement } from '../../core/models/versement.model';
 import { QrModalService } from '../../core/services/qr-modal.service';
 import { ReceiptModalComponent } from '../../shared/components/receipt-modal/receipt-modal.component';
-import { TresorerieModalComponent } from '../tresorerie/tresorerie-modal.component';
 
 @Component({
   selector: 'app-accueil',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReceiptModalComponent, TresorerieModalComponent],
-  template: `
-    <div class="flex flex-col w-full max-w-xl mx-auto pb-10">
-      <!-- PWA Install Notice Bar -->
-      <aside
-        *ngIf="showPwaBanner && !pwaService.isInstalled()"
-        id="pwa-banner"
-        class="mx-margin mt-space-sm mb-space-sm bg-secondary-fixed/70 text-on-secondary-fixed rounded-xl p-space-sm flex items-center justify-between shadow-sm">
-        <div class="flex items-center gap-space-sm min-w-0">
-          <div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[18px]">touch_app</span>
-          </div>
-          <div class="flex flex-col min-w-0">
-            <span class="font-semibold text-xs truncate">Installer l'App Salve Regina</span>
-            <span class="text-[11px] text-on-secondary-fixed-variant truncate">Accès direct 1-clic &amp; sans mot de passe</span>
-          </div>
-        </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button
-            type="button"
-            (click)="installerPwa()"
-            class="px-2.5 py-1 rounded-full bg-secondary text-on-secondary text-xs font-semibold shadow-sm active:scale-95 transition-transform">
-            Installer
-          </button>
-          <button
-            type="button"
-            aria-label="Fermer"
-            (click)="showPwaBanner = false"
-            class="w-7 h-7 flex items-center justify-center text-on-secondary-fixed-variant hover:text-on-secondary-fixed">
-            <span class="material-symbols-outlined text-[16px]">close</span>
-          </button>
-        </div>
-      </aside>
-
-      <!-- Editorial Sacred Photo Card (20 Ans de Grâce) -->
-      <section class="mx-margin mb-space-md rounded-2xl overflow-hidden shadow-lg border border-outline-variant/30 bg-surface-container-lowest">
-        <div class="relative w-full aspect-[16/9] overflow-hidden bg-black/5">
-          <img
-            alt="La Chorale Salve Regina célébrant ses 20 Ans de Grâce"
-            class="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-102"
-            src="images/chorale-salve-regina.jpg"
-            (error)="onImageError($event)">
-        </div>
-
-        <!-- Sacred Quote Caption Below the Photo -->
-        <div class="p-3 bg-surface-container-low/70 flex flex-col items-center text-center border-t border-outline-variant/20">
-          <p class="font-serif-sacred text-base text-primary font-bold italic leading-snug">
-            « Qui bene cantat, bis orat »
-          </p>
-          <span class="text-[10px] text-on-surface-variant uppercase tracking-wider mt-0.5 font-medium">
-            Celui qui chante bien prie deux fois • St Augustin
-          </span>
-        </div>
-      </section>
-
-      <!-- Bannière Partager & QR Code -->
-      <section class="mx-margin mb-space-md p-3.5 rounded-2xl bg-gradient-to-r from-secondary-fixed/50 to-primary-fixed/30 border border-secondary/20 shadow-sm flex items-center justify-between gap-2">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center shrink-0 shadow-sm">
-            <span class="material-symbols-outlined text-[22px]">qr_code_2</span>
-          </div>
-          <div class="flex flex-col min-w-0">
-            <span class="text-xs font-bold text-on-secondary-fixed truncate">Faire scanner ou partager l'application</span>
-            <span class="text-[11px] text-on-secondary-fixed-variant truncate">QR Code direct pour les cotisations &amp; dons</span>
-          </div>
-        </div>
-        <button
-          type="button"
-          (click)="ouvrirQrModal()"
-          class="px-3 py-1.5 rounded-xl bg-secondary text-on-secondary hover:bg-secondary/90 text-xs font-semibold shadow-sm active:scale-95 transition-all flex items-center gap-1.5 shrink-0">
-          <span class="material-symbols-outlined text-[16px]">qr_code</span>
-          <span>Afficher</span>
-        </button>
-      </section>
-
-      <!-- Guichet de Cotisation & Offrande -->
-      <section class="mx-margin mb-space-lg bg-surface-container-lowest rounded-2xl p-space-md shadow-md border border-outline-variant/20 flex flex-col gap-space-md">
-        <!-- Header of the module -->
-        <div class="flex items-center gap-space-xs">
-          <div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
-            <span class="material-symbols-outlined text-[19px]">volunteer_activism</span>
-          </div>
-          <h2 class="font-serif-sacred text-2xl font-bold text-on-surface">Cotisation &amp; Offrande</h2>
-        </div>
-
-        <!-- Category Chips Selector -->
-        <div class="flex flex-col gap-1.5">
-          <label class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Motif du versement</label>
-          <div class="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-            <button
-              *ngFor="let m of motifs"
-              type="button"
-              (click)="selectionnerMotif(m.valeur)"
-              [ngClass]="motifSelectionne === m.valeur ? 'bg-secondary text-on-secondary shadow-sm font-bold' : 'bg-surface-container text-on-surface-variant font-medium hover:bg-surface-container-high'"
-              class="py-2 px-3 rounded-full text-xs text-center transition-all shrink-0 active:scale-95 flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-[16px]">{{ m.icon }}</span>
-              <span>{{ m.libelle }}</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Identity & Voice Section -->
-        <div class="flex flex-col gap-space-sm">
-          <div class="flex flex-col gap-1">
-            <label class="text-xs font-semibold text-on-surface" for="donor-name">Nom &amp; Prénoms</label>
-            <input
-              id="donor-name"
-              [(ngModel)]="nomDonateur"
-              placeholder="Votre nom complet"
-              type="text"
-              class="w-full px-3 py-2.5 bg-surface-container-low rounded-xl text-sm text-on-surface placeholder:text-outline border border-transparent focus:border-primary focus:bg-surface-container-lowest focus:outline-none transition-all">
-          </div>
-
-          <!-- Quick Section / Pupitre Tag Chips -->
-          <div class="flex flex-col gap-1.5">
-            <span class="text-[11px] font-semibold text-on-surface-variant">Pupitre</span>
-            <div class="flex gap-1.5 overflow-x-auto pb-1">
-              <button
-                *ngFor="let p of pupitres"
-                type="button"
-                (click)="selectionnerPupitre(p.valeur)"
-                [ngClass]="pupitreSelectionne === p.valeur ? 'bg-primary text-on-primary font-bold shadow-sm' : 'bg-surface-container text-on-surface-variant font-medium hover:bg-surface-container-high'"
-                class="px-3 py-1 rounded-full text-xs shrink-0 active:scale-95 transition-all">
-                {{ p.libelle }}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Phone Number Mobile Money Input -->
-        <div class="flex flex-col gap-1">
-          <label class="text-xs font-semibold text-on-surface" for="donor-phone">Numéro Mobile Money</label>
-          <div class="flex items-center gap-2 bg-surface-container-low rounded-xl px-3 py-2 border transition-all"
-               [ngClass]="numeroInvalide ? 'border-rose-500 bg-rose-50/30' : 'border-transparent focus-within:border-primary focus-within:bg-surface-container-lowest'">
-            <span class="text-xs font-bold text-on-surface-variant shrink-0">+225</span>
-            <input
-              id="donor-phone"
-              [(ngModel)]="telephone"
-              (input)="numeroInvalide = false"
-              inputmode="numeric"
-              placeholder="Ex: 07 00 00 00 00"
-              type="tel"
-              required
-              class="w-full bg-transparent text-sm text-on-surface placeholder:text-outline focus:outline-none min-w-0">
-          </div>
-          <span *ngIf="numeroInvalide" class="text-[11px] text-rose-600 font-semibold flex items-center gap-1">
-            <span class="material-symbols-outlined text-[14px]">error</span>
-            Le numéro de téléphone est obligatoire pour valider votre versement.
-          </span>
-        </div>
-
-        <!-- Amount Selection Pills -->
-        <div class="flex flex-col gap-1.5">
-          <div class="flex items-center justify-between">
-            <label class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Montant (FCFA)</label>
-            <span class="text-xs text-primary font-bold">Sélectionné: {{ afficherMontant() }}</span>
-          </div>
-          <div class="grid grid-cols-4 gap-1.5">
-            <button
-              *ngFor="let amt of montantsPredifinis"
-              type="button"
-              (click)="selectionnerMontant(amt)"
-              [ngClass]="!montantPersonnalise && montant === amt ? 'bg-secondary text-on-secondary font-bold shadow-sm' : 'bg-surface-container text-on-surface font-semibold hover:bg-surface-container-high'"
-              class="py-2.5 rounded-xl text-xs text-center transition-all">
-              {{ amt | number }}
-            </button>
-            <button
-              type="button"
-              (click)="activerMontantPersonnalise()"
-              [ngClass]="montantPersonnalise ? 'bg-secondary text-on-secondary font-bold shadow-sm' : 'bg-surface-container text-on-surface-variant font-medium hover:bg-surface-container-high'"
-              class="py-2.5 rounded-xl text-xs text-center transition-all">
-              Autre
-            </button>
-          </div>
-          <div *ngIf="montantPersonnalise" class="mt-1">
-            <input
-              [(ngModel)]="montantLibre"
-              (ngModelChange)="onMontantLibreChange($event)"
-              placeholder="Entrez le montant en FCFA (ex: 15000)"
-              type="number"
-              min="200"
-              class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-sm text-on-surface border border-primary focus:outline-none focus:bg-surface-container-lowest">
-          </div>
-        </div>
-
-        <!-- Mobile Money Operators Multi-Selection -->
-        <div class="flex flex-col gap-1.5">
-          <span class="text-[11px] font-semibold text-on-surface-variant">Réseau de paiement</span>
-          <div class="grid grid-cols-4 gap-2">
-            <div
-              (click)="selectionnerOperateur('WAVE')"
-              [ngClass]="operateurSelectionne === 'WAVE' ? 'border-2 border-secondary bg-secondary-fixed/30 shadow-sm' : 'bg-surface-container-low border border-transparent'"
-              class="flex flex-col items-center justify-center p-2 rounded-xl cursor-pointer hover:bg-secondary-fixed/20 transition-all text-center">
-              <span class="text-xs font-extrabold text-secondary">Wave</span>
-              <span class="text-[9px] text-outline font-medium">0% frais</span>
-            </div>
-
-            <div
-              (click)="selectionnerOperateur('ORANGE_MONEY')"
-              [ngClass]="operateurSelectionne === 'ORANGE_MONEY' ? 'border-2 border-primary bg-primary-fixed/30 shadow-sm' : 'bg-surface-container-low border border-transparent'"
-              class="flex flex-col items-center justify-center p-2 rounded-xl cursor-pointer hover:bg-primary-fixed/20 transition-all text-center">
-              <span class="text-xs font-extrabold text-orange-600">Orange</span>
-              <span class="text-[9px] text-outline font-medium">Money</span>
-            </div>
-
-            <div
-              (click)="selectionnerOperateur('MTN_MOMO')"
-              [ngClass]="operateurSelectionne === 'MTN_MOMO' ? 'border-2 border-yellow-600 bg-yellow-50 shadow-sm' : 'bg-surface-container-low border border-transparent'"
-              class="flex flex-col items-center justify-center p-2 rounded-xl cursor-pointer hover:bg-yellow-50 transition-all text-center">
-              <span class="text-xs font-extrabold text-yellow-700">MTN</span>
-              <span class="text-[9px] text-outline font-medium">MoMo</span>
-            </div>
-
-            <div
-              (click)="selectionnerOperateur('MOOV_MONEY')"
-              [ngClass]="operateurSelectionne === 'MOOV_MONEY' ? 'border-2 border-blue-600 bg-blue-50 shadow-sm' : 'bg-surface-container-low border border-transparent'"
-              class="flex flex-col items-center justify-center p-2 rounded-xl cursor-pointer hover:bg-blue-50 transition-all text-center">
-              <span class="text-xs font-extrabold text-blue-700">Moov</span>
-              <span class="text-[9px] text-outline font-medium">Money</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Big Tactile Action Button -->
-        <button
-          type="button"
-          [disabled]="enCours"
-          (click)="validerOffrande()"
-          class="w-full py-3.5 px-space-md rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary-container font-semibold text-sm shadow-[0_4px_16px_rgba(120,86,0,0.24)] flex items-center justify-center gap-2 active:scale-[0.98] transition-all disabled:opacity-50">
-          <span *ngIf="!enCours" class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">lock</span>
-          <span *ngIf="enCours" class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-          <span>{{ enCours ? 'Initiation du versement...' : 'Valider le versement' }}</span>
-        </button>
-
-        <p class="text-[11px] text-center text-on-surface-variant flex items-center justify-center gap-1">
-          <span class="material-symbols-outlined text-[14px] text-emerald-600">verified_user</span>
-          Paiement sécurisé • Mobile Money (Wave, Orange, MTN, Moov)
-        </p>
-      </section>
-
-      <!-- Footer discret avec accès sécurisé Trésorerie -->
-      <footer class="mt-2 pb-6 flex flex-col items-center justify-center gap-1.5 text-center text-on-surface-variant">
-        <button
-          type="button"
-          (click)="afficherTresorerieModal = true"
-          class="text-xs text-on-surface-variant/80 hover:text-primary flex items-center gap-1.5 py-1.5 px-3 rounded-full hover:bg-surface-container transition-all">
-          <span class="material-symbols-outlined text-[15px]">lock</span>
-          <span>Espace Trésorier &amp; Bureau</span>
-        </button>
-        <span class="text-[10px] text-outline">Chorale Salve Regina • 20 Ans de Grâce</span>
-      </footer>
-
-      <!-- Digital Receipt Modal -->
-      <app-receipt-modal
-        *ngIf="recuAffiche"
-        [versement]="recuAffiche"
-        (fermer)="fermerRecu()">
-      </app-receipt-modal>
-
-      <!-- Espace Trésorerie Modal -->
-      <app-tresorerie-modal
-        *ngIf="afficherTresorerieModal"
-        (fermer)="afficherTresorerieModal = false">
-      </app-tresorerie-modal>
-    </div>
-  `
+  imports: [CommonModule, FormsModule, RouterModule, ReceiptModalComponent],
+  templateUrl: './accueil.component.html'
 })
 export class AccueilComponent implements OnInit {
   readonly pwaService = inject(PwaService);
@@ -287,11 +22,11 @@ export class AccueilComponent implements OnInit {
 
   showPwaBanner = true;
   enCours = false;
-  afficherTresorerieModal = false;
   recuAffiche: Versement | null = null;
   numeroInvalide = false;
 
   ngOnInit(): void {
+    this.chargerRubriquesOptions();
     this.verifierReferenceEtAfficherRecu();
     this.route.queryParams.subscribe(() => {
       this.verifierReferenceEtAfficherRecu();
@@ -361,6 +96,7 @@ export class AccueilComponent implements OnInit {
     this.qrModalService.open();
   }
 
+  rubriquesOptions: RubriqueOption[] = [];
   motifSelectionne: MotifVersement = 'COTISATION';
   pupitreSelectionne: Pupitre = 'SOPRANO';
   nomDonateur = '';
@@ -370,22 +106,90 @@ export class AccueilComponent implements OnInit {
   montantLibre = 15000;
   operateurSelectionne: OperateurPaiement = 'WAVE';
 
-  readonly motifs: { valeur: MotifVersement; libelle: string; icon: string }[] = [
-    { valeur: 'COTISATION', libelle: 'Cotisation', icon: 'payments' },
-    { valeur: 'DON_LIBRE', libelle: 'Don Libre', icon: 'volunteer_activism' },
-    { valeur: 'CONCERT', libelle: 'Concert', icon: 'music_note' },
-    { valeur: 'UNIFORME', libelle: 'Uniforme & Tenue', icon: 'checkroom' },
-    { valeur: 'PROJET', libelle: 'Projet Spécial', icon: 'campaign' },
-    { valeur: 'AUTRE', libelle: 'Autre', icon: 'more_horiz' }
+  // Champs de personnalisation pour motifs dynamiques
+  motifAutrePrecision = '';
+  readonly sousOptionsSociale = [
+    { libelle: 'Naissance', icon: 'child_care' },
+    { libelle: 'Mariage', icon: 'favorite' },
+    { libelle: 'Décès', icon: 'church' },
+    { libelle: 'Autre', icon: 'more_horiz' }
+  ];
+  sousOptionsSocialeDynamiques: { libelle: string; icon: string }[] = [
+    { libelle: 'Naissance', icon: 'child_care' },
+    { libelle: 'Mariage', icon: 'favorite' },
+    { libelle: 'Décès', icon: 'church' }
+  ];
+  sousOptionSociale = 'Naissance';
+  commentaireSocial = '';
+
+  readonly sousOptionsEvenement = ['Fête de fin d\'année', 'Anniversaire', 'Autre événement'];
+  sousOptionsEvenementDynamiques: string[] = ['Fête de fin d\'année', 'Anniversaire', 'Autre événement'];
+  sousOptionEvenement = 'Fête de fin d\'année';
+  evenementAutrePrecision = '';
+
+  sousOptionsCaritativeDynamiques: string[] = ['Don orphelinat', 'Visite aux malades', 'Autre'];
+  sousOptionCaritative = 'Don orphelinat';
+  motifCaritatifPrecision = '';
+
+  dropdownRubriqueOuvert = false;
+
+  readonly motifs: { valeur: MotifVersement; libelle: string; icon: string; description: string }[] = [
+    { valeur: 'COTISATION', libelle: 'Cotisation', icon: 'payments', description: 'Cotisation mensuelle des choristes' },
+    { valeur: 'FONDS_SOUTIEN', libelle: 'Fonds de soutien', icon: 'account_balance', description: 'Soutien aux activités et grands projets' },
+    { valeur: 'ACTION_SOCIALE', libelle: 'Action sociale', icon: 'diversity_1', description: 'Naissance, Mariage, Décès' },
+    { valeur: 'ACTION_CARITATIVE', libelle: 'Action caritative', icon: 'volunteer_activism', description: 'Dons orphelinats, aide aux malades' },
+    { valeur: 'EVENEMENT', libelle: 'Événement', icon: 'celebration', description: 'Fête de fin d\'année, Anniversaire' },
+    { valeur: 'DON_LIBRE', libelle: 'Don Libre', icon: 'redeem', description: 'Don libre et généreux' },
+    { valeur: 'CONCERT', libelle: 'Concert', icon: 'music_note', description: 'Billetterie et soutien concert' },
+    { valeur: 'UNIFORME', libelle: 'Uniforme & Tenue', icon: 'checkroom', description: 'Tenues et accessoires de choeur' },
+    { valeur: 'PROJET', libelle: 'Projet Spécial', icon: 'campaign', description: 'Projets d\'envergure' },
+    { valeur: 'AUTRE', libelle: 'Autre motif', icon: 'more_horiz', description: 'Autre contribution spécifique' }
   ];
 
-  readonly pupitres: { valeur: Pupitre; libelle: string }[] = [
-    { valeur: 'SOPRANO', libelle: 'Soprano' },
-    { valeur: 'ALTO', libelle: 'Alto' },
-    { valeur: 'TENOR', libelle: 'Ténor' },
-    { valeur: 'BASSE', libelle: 'Basse' },
-    { valeur: 'BIENFAITEUR', libelle: 'Bienfaiteur' }
+  obtenirLibelleMotif(valeur: MotifVersement): string {
+    return this.motifs.find(m => m.valeur === valeur)?.libelle || valeur;
+  }
+
+  obtenirIconeMotif(valeur: MotifVersement): string {
+    return this.motifs.find(m => m.valeur === valeur)?.icon || 'payments';
+  }
+
+  obtenirDescriptionMotif(valeur: MotifVersement): string {
+    return this.motifs.find(m => m.valeur === valeur)?.description || '';
+  }
+
+  selectionnerMotifDepuisMenu(valeur: MotifVersement): void {
+    this.selectionnerMotif(valeur);
+    this.dropdownRubriqueOuvert = false;
+  }
+
+  dropdownPupitreOuvert = false;
+
+  readonly pupitres: { valeur: Pupitre; libelle: string; icon: string; description: string }[] = [
+    { valeur: 'SOPRANO', libelle: 'Soprano', icon: 'queue_music', description: 'Voix aiguë femmes' },
+    { valeur: 'ALTO', libelle: 'Alto', icon: 'library_music', description: 'Voix grave femmes' },
+    { valeur: 'TENOR', libelle: 'Ténor', icon: 'music_note', description: 'Voix aiguë hommes' },
+    { valeur: 'BASSE', libelle: 'Basse', icon: 'graphic_eq', description: 'Voix grave hommes' },
+    { valeur: 'MAESTRO', libelle: 'Maestro', icon: 'person_play', description: 'Direction musicale & Chefs de chœur' },
+    { valeur: 'BIENFAITEUR', libelle: 'Bienfaiteur', icon: 'favorite', description: 'Ami & Bienfaiteur de la chorale' }
   ];
+
+  obtenirLibellePupitre(valeur: Pupitre): string {
+    return this.pupitres.find(p => p.valeur === valeur)?.libelle || valeur;
+  }
+
+  obtenirIconePupitre(valeur: Pupitre): string {
+    return this.pupitres.find(p => p.valeur === valeur)?.icon || 'queue_music';
+  }
+
+  obtenirDescriptionPupitre(valeur: Pupitre): string {
+    return this.pupitres.find(p => p.valeur === valeur)?.description || '';
+  }
+
+  selectionnerPupitreDepuisMenu(valeur: Pupitre): void {
+    this.selectionnerPupitre(valeur);
+    this.dropdownPupitreOuvert = false;
+  }
 
   readonly montantsPredifinis = [2500, 5000, 10000];
 
@@ -448,17 +252,60 @@ export class AccueilComponent implements OnInit {
       return;
     }
 
-    const libelleMotif = this.motifs.find(m => m.valeur === this.motifSelectionne)?.libelle || this.motifSelectionne;
+    let libelleCampagne = this.motifs.find(m => m.valeur === this.motifSelectionne)?.libelle || this.motifSelectionne;
+    let detailCommentaire = `Versement ${libelleCampagne} pour la Chorale Salve Regina`;
+
+    if (this.motifSelectionne === 'AUTRE') {
+      const precision = this.motifAutrePrecision.trim();
+      if (precision) {
+        libelleCampagne = precision;
+        detailCommentaire = `Autre motif: ${precision}`;
+      }
+    } else if (this.motifSelectionne === 'ACTION_SOCIALE') {
+      const sousOpt = this.sousOptionSociale || 'Générale';
+      const commUser = (this.commentaireSocial || '').trim();
+      const commConfig = (this.commentaireSocialConfigure || '').trim();
+      libelleCampagne = sousOpt;
+      if (commConfig && commUser) {
+        detailCommentaire = `${commConfig} - Note: ${commUser}`;
+      } else if (commUser) {
+        detailCommentaire = commUser;
+      } else if (commConfig) {
+        detailCommentaire = commConfig;
+      } else {
+        detailCommentaire = `Action sociale - ${sousOpt}`;
+      }
+      if (detailCommentaire.length > 255) {
+        detailCommentaire = detailCommentaire.substring(0, 255);
+      }
+    } else if (this.motifSelectionne === 'EVENEMENT') {
+      const evNom = this.sousOptionEvenement === 'Autre événement'
+        ? (this.evenementAutrePrecision.trim() || 'Événement spécial')
+        : this.sousOptionEvenement;
+      const commConfig = (this.commentaireEvenementConfigure || '').trim();
+      libelleCampagne = evNom;
+      detailCommentaire = commConfig ? `${evNom} (${commConfig})` : `Événement: ${evNom}`;
+    } else if (this.motifSelectionne === 'ACTION_CARITATIVE') {
+      const prec = this.sousOptionCaritative === 'Autre'
+        ? (this.motifCaritatifPrecision.trim() || 'Action caritative')
+        : (this.sousOptionCaritative || 'Action caritative');
+      const commConfig = (this.commentaireCaritatifConfigure || '').trim();
+      libelleCampagne = prec;
+      detailCommentaire = commConfig ? `${prec} (${commConfig})` : `Action caritative: ${prec}`;
+    } else if (this.motifSelectionne === 'FONDS_SOUTIEN') {
+      libelleCampagne = 'Fonds de soutien';
+      detailCommentaire = 'Contribution au Fonds de soutien';
+    }
 
     const payload: CreerVersementDto = {
       nomDonateur: nom,
       telephone: tel,
       pupitre: this.pupitreSelectionne,
       motif: this.motifSelectionne,
-      campagne: libelleMotif,
+      campagne: libelleCampagne,
       montant: montantFinal,
       operateur: this.operateurSelectionne,
-      commentaire: `Versement ${libelleMotif} via PWA mobile pour la Chorale Salve Regina`
+      commentaire: detailCommentaire
     };
 
     this.enCours = true;
@@ -478,11 +325,86 @@ export class AccueilComponent implements OnInit {
           window.location.href = res.urlPaiement;
         }
       },
-      error: (err) => {
+      error: (err: any) => {
         this.enCours = false;
         const msg = err?.error?.detail || err?.error?.message || "Impossible d'initier le paiement. Veuillez vérifier le montant (minimum 200 FCFA) et votre numéro.";
         alert(msg);
       }
     });
+  }
+
+  chargerRubriquesOptions(): void {
+    this.versementService.listerRubriquesOptions().subscribe({
+      next: (options) => {
+        // 1. Actions Sociales
+        const soc = options.filter(o => o.typeRubrique === 'ACTION_SOCIALE' && o.actif !== false);
+        if (soc.length > 0) {
+          this.sousOptionsSocialeDynamiques = soc.map(s => ({
+            libelle: s.titre,
+            icon: s.titre.toLowerCase().includes('naissance') ? 'child_care' :
+                  s.titre.toLowerCase().includes('mariage') ? 'favorite' :
+                  s.titre.toLowerCase().includes('décès') || s.titre.toLowerCase().includes('deces') ? 'church' : 'diversity_1'
+          }));
+          if (!this.sousOptionsSocialeDynamiques.some(s => s.libelle === 'Autre')) {
+            this.sousOptionsSocialeDynamiques.push({ libelle: 'Autre', icon: 'more_horiz' });
+          }
+        }
+        if (this.sousOptionsSocialeDynamiques.length > 0 && !this.sousOptionSociale) {
+          this.sousOptionSociale = this.sousOptionsSocialeDynamiques[0].libelle;
+        }
+
+        // 2. Actions Caritatives
+        const carit = options.filter(o => o.typeRubrique === 'ACTION_CARITATIVE' && o.actif !== false);
+        if (carit.length > 0) {
+          this.sousOptionsCaritativeDynamiques = carit.map(c => c.titre);
+          if (!this.sousOptionsCaritativeDynamiques.includes('Autre')) {
+            this.sousOptionsCaritativeDynamiques.push('Autre');
+          }
+        }
+        if (this.sousOptionsCaritativeDynamiques.length > 0) {
+          this.sousOptionCaritative = this.sousOptionsCaritativeDynamiques[0];
+        }
+
+        // 3. Événements (par défaut : Fête de fin d'année et Anniversaire)
+        const evs = options.filter(o => o.typeRubrique === 'EVENEMENT' && o.actif !== false);
+        if (evs.length > 0) {
+          this.sousOptionsEvenementDynamiques = evs.map(e => e.titre);
+          if (!this.sousOptionsEvenementDynamiques.includes('Autre événement')) {
+            this.sousOptionsEvenementDynamiques.push('Autre événement');
+          }
+        }
+        if (this.sousOptionsEvenementDynamiques.length > 0 && !this.sousOptionEvenement) {
+          this.sousOptionEvenement = this.sousOptionsEvenementDynamiques[0];
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  get commentaireSocialConfigure(): string {
+    const opt = this.rubriquesOptions.find(o => o.typeRubrique === 'ACTION_SOCIALE' && o.titre === this.sousOptionSociale);
+    return opt?.description || '';
+  }
+
+  get commentaireCaritatifConfigure(): string {
+    const opt = this.rubriquesOptions.find(o => o.typeRubrique === 'ACTION_CARITATIVE' && o.titre === this.sousOptionCaritative);
+    return opt?.description || '';
+  }
+
+  get commentaireEvenementConfigure(): string {
+    const opt = this.rubriquesOptions.find(o => o.typeRubrique === 'EVENEMENT' && o.titre === this.sousOptionEvenement);
+    return opt?.description || '';
+  }
+
+  selectionnerSousOptionSociale(libelle: string): void {
+    this.sousOptionSociale = libelle;
+  }
+
+  selectionnerSousOptionEvenement(libelle: string): void {
+    this.sousOptionEvenement = libelle;
+  }
+
+  selectionnerSousOptionCaritative(libelle: string): void {
+    this.sousOptionCaritative = libelle;
   }
 }

@@ -15,6 +15,8 @@ public record VersementDto(
         String pupitreLibelle,
         String motif,
         String motifLibelle,
+        String rubrique,
+        String rubriqueLibelle,
         Integer annee,
         String campagne,
         BigDecimal montant,
@@ -29,6 +31,11 @@ public record VersementDto(
         String commentaire
 ) {
     public static VersementDto depuisDomaine(Versement dom) {
+        String libelleRubrique = dom.getMotif().getLibelle();
+        String motifAffiche = (dom.getCampagne() != null && !dom.getCampagne().isBlank())
+                ? dom.getCampagne()
+                : libelleRubrique;
+
         return new VersementDto(
                 dom.getId(),
                 dom.getReference(),
@@ -37,8 +44,10 @@ public record VersementDto(
                 dom.getEmail(),
                 dom.getPupitre().name(),
                 dom.getPupitre().getLibelle(),
+                motifAffiche,
+                motifAffiche,
                 dom.getMotif().name(),
-                dom.getMotif().getLibelle(),
+                libelleRubrique,
                 dom.getAnnee() != null ? dom.getAnnee() : 2026,
                 dom.getCampagne(),
                 dom.getMontant(),
