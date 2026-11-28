@@ -1,24 +1,33 @@
 package ci.salveregina.app;
 
+import org.apache.poi.sl.usermodel.PictureData;
 import org.apache.poi.xslf.usermodel.*;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
 import java.awt.*;
+import java.awt.geom.Ellipse2D;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 
 public class GenerateurPowerPointGuide {
 
-    // Palette de couleurs solennelle et moderne
-    private static final Color COLOR_NAVY = new Color(26, 54, 93);        // #1A365D Bleu Marial profond
-    private static final Color COLOR_GOLD = new Color(214, 158, 46);      // #D69E2E Or noble sacré
-    private static final Color COLOR_DARK = new Color(30, 41, 59);        // #1E293B Texte sombre
-    private static final Color COLOR_MUTED = new Color(100, 116, 139);    // #64748B Gris neutre
-    private static final Color COLOR_BG_LIGHT = new Color(248, 250, 252); // #F8FAFC Fond clair
-    private static final Color COLOR_WHITE = Color.WHITE;
-    private static final Color COLOR_CARD_BG = Color.WHITE;
-    private static final Color COLOR_AMBER_BG = new Color(254, 243, 199); // #FEF3C7 Ambre pastel
-    private static final Color COLOR_EMERALD = new Color(16, 185, 129);   // #10B981 Vert validation
+    // Couleurs modernes, ultra-lumineuses et épurées (Design Stitch / Apple / Modern SaaS)
+    private static final Color COLOR_BG_PAGE = new Color(248, 250, 252);     // #F8FAFC Fond clair
+    private static final Color COLOR_WHITE = Color.WHITE;                    // #FFFFFF Blanc pur
+    private static final Color COLOR_CARD_BORDER = new Color(226, 232, 240); // #E2E8F0 Bordure douce
+    private static final Color COLOR_TEXT_MAIN = new Color(15, 23, 42);      // #0F172A Noir ardoise
+    private static final Color COLOR_TEXT_MUTED = new Color(100, 116, 139);  // #64748B Gris neutre
+    private static final Color COLOR_PRIMARY = new Color(30, 58, 138);       // #1E3A8A Bleu royal noble
+    private static final Color COLOR_GOLD = new Color(217, 119, 6);          // #D97706 Or sacré
+    private static final Color COLOR_GOLD_LIGHT = new Color(254, 243, 199);  // #FEF3C7 Fond or pastel
+    private static final Color COLOR_EMERALD = new Color(16, 185, 129);      // #10B981 Vert émeraude
+    private static final Color COLOR_EMERALD_BG = new Color(209, 250, 229);  // #D1FAE5 Vert pastel
+    private static final Color COLOR_BLUE_BG = new Color(224, 231, 255);     // #E0E7FF Bleu pastel
+    private static final Color COLOR_ROSE_BG = new Color(255, 228, 230);     // #FFE4E6 Rose pastel
+    private static final Color COLOR_AMBER_BG = new Color(254, 243, 199);    // #FEF3C7 Ambre pastel
 
     @Test
     public void genererPresentationGuideUtilisateur() throws Exception {
@@ -27,145 +36,167 @@ public class GenerateurPowerPointGuide {
             ppt.setPageSize(new Dimension(960, 540));
 
             // =================================================================
-            // SLIDE 1 / 5 : VISION, VOCATION & JUBILÉ
+            // SLIDE 1 / 5 : COUVERTURE ÉPURÉE, CLAIRE ET LUMINEUSE
             // =================================================================
             XSLFSlide slide1 = ppt.createSlide();
-            dessinerFond(slide1, COLOR_NAVY);
+            dessinerFond(slide1, COLOR_WHITE);
 
-            // Devise
-            XSLFTextBox boxDevise = slide1.createTextBox();
-            boxDevise.setAnchor(new Rectangle(60, 40, 840, 25));
-            creerParagraphe(boxDevise, "« QUI BENE CANTAT, BIS ORAT » • SAINT AUGUSTIN", COLOR_GOLD, 11, true, false);
+            // Pilule dorée supérieure
+            dessinerPiluleBadge(slide1, 60, 45, 320, 28, "✦ GRAND JUBILÉ — 20 ANS DE GRÂCE", COLOR_GOLD, COLOR_GOLD_LIGHT);
 
             // Titre Principal
             XSLFTextBox boxTitre = slide1.createTextBox();
-            boxTitre.setAnchor(new Rectangle(60, 85, 840, 130));
-            creerParagraphe(boxTitre, "GESTION FINANCIÈRE DIGITALE & TRANSPARENTE", COLOR_WHITE, 30, true, false);
-            creerParagraphe(boxTitre, "Chorale Salve Regina • Paroisse Saint-Jean d'Abidjan", COLOR_GOLD, 18, true, false);
-            creerParagraphe(boxTitre, "Célébration du Grand Jubilé des 20 Ans de Grâce (2006 - 2026)", new Color(203, 213, 225), 12, false, false);
+            boxTitre.setAnchor(new Rectangle(60, 85, 840, 110));
+            creerParagraphe(boxTitre, "Chorale Salve Regina", COLOR_PRIMARY, 34, true, false);
+            creerParagraphe(boxTitre, "Gestion Financière Digitale, Simple & Transparente", COLOR_TEXT_MAIN, 20, true, false);
+            creerParagraphe(boxTitre, "« Qui bene cantat, bis orat » • Paroisse Saint-Jean d'Abidjan", COLOR_TEXT_MUTED, 12, false, true);
 
-            // 3 piliers fondateurs en cartes horizontales
-            dessinerCartePlein(slide1, 60, 240, 260, 200, "1. Simplicité Totale", "Mobile Money",
-                    "Cotisations et dons par Wave, Orange, MTN ou Moov en 3 clics, sans installer d'application lourde.");
+            // 3 Cartes Flaticon Lumineuses (Aérées et synthétiques)
+            dessinerCarteFlaticon(ppt, slide1, 60, 215, 260, 250, "📱", COLOR_PRIMARY, COLOR_BLUE_BG,
+                    "Mobile Money en Direct",
+                    "PAIEMENT EN 3 CLICS",
+                    "• Wave, Orange, MTN & Moov\n" +
+                    "• Sans télécharger d'application\n" +
+                    "• Règlement fluide en répétition");
 
-            dessinerCartePlein(slide1, 350, 240, 260, 200, "2. Traçabilité Absolue", "Reçus Numériques",
-                    "Chaque franc collecté génère un reçu officiel scellé avec QR Code, partageable sur WhatsApp.");
+            dessinerCarteFlaticon(ppt, slide1, 350, 215, 260, 250, "🧾", COLOR_EMERALD, COLOR_EMERALD_BG,
+                    "Reçus Infalsifiables",
+                    "TRAÇABILITÉ TOTALE",
+                    "• Reçu numérique immédiat\n" +
+                    "• Partage 1 clic sur WhatsApp\n" +
+                    "• Zéro carnet papier égaré");
 
-            dessinerCartePlein(slide1, 640, 240, 260, 200, "3. Sérénité Fraternelle", "Transparence",
-                    "Maîtrise des dépenses, rapports Excel en 1 clic pour le Curé, zéro contestation aux réunions.");
+            dessinerCarteFlaticon(ppt, slide1, 640, 215, 260, 250, "📊", COLOR_GOLD, COLOR_AMBER_BG,
+                    "Comptes Clairs & Excel",
+                    "SÉRÉNITÉ PASTORALE",
+                    "• Dépenses justifiées obligatoires\n" +
+                    "• Export Excel (.xlsx) en 1 clic\n" +
+                    "• Prêt pour le Curé et l'A.G.");
 
             XSLFTextBox boxPied1 = slide1.createTextBox();
-            boxPied1.setAnchor(new Rectangle(60, 475, 840, 30));
-            creerParagraphe(boxPied1, "Présentation Synthétique Métier & Fonctionnelle • 5 Diapositives Essentielles • Version Officielle 2026", new Color(148, 163, 184), 10, false, false);
+            boxPied1.setAnchor(new Rectangle(60, 485, 840, 30));
+            creerParagraphe(boxPied1, "Guide Fonctionnel & Pratique • Version 2026 • 5 Diapositives Essentielles", COLOR_TEXT_MUTED, 10, false, false);
 
 
             // =================================================================
-            // SLIDE 2 / 5 : LE PARCOURS DONATEUR & CHORISTE (3 CLICS)
+            // SLIDE 2 / 5 : PARCOURS EN 3 CLICS (CHORISTES & DONATEURS)
             // =================================================================
             XSLFSlide slide2 = ppt.createSlide();
-            dessinerEnTete(slide2, "1. LE PARCOURS DONATEUR & CHORISTE", "Verser sa cotisation ou faire un don en toute confiance et en 3 clics");
+            dessinerEnTeteClaire(slide2, "1. Cotiser ou Donner en 3 Clics Simples",
+                    "Une expérience fluide sur smartphone : plus de monnaie à chercher ni de files d'attente");
 
-            dessinerCarte(slide2, 60, 120, 260, 340, "Étape 1 : Accès & Choix", "Sans compte requis",
-                    "• Scanner le QR Code officiel sur la feuille de messe ou la porte de répétition.\n\n" +
-                    "• Indiquer son Nom & Prénoms et son téléphone.\n\n" +
-                    "• Choisir sa rubrique :\n" +
-                    "   - Cotisation mensuelle ordinaire\n" +
-                    "   - Don libre ou Offrande de messe\n" +
-                    "   - Concert du Jubilé des 20 Ans\n" +
-                    "   - Projet Nouvel Uniforme.");
+            dessinerCarteFlaticon(ppt, slide2, 60, 125, 260, 350, "📷", COLOR_PRIMARY, COLOR_BLUE_BG,
+                    "1. Scanner le QR Code",
+                    "ACCÈS SANS INSCRIPTION",
+                    "• Scanner le QR Code à l'église ou ouvrir le lien WhatsApp.\n\n" +
+                    "• Renseigner son nom et son numéro de téléphone.\n\n" +
+                    "• Choisir : Cotisation, Don libre, Uniforme ou Concert.");
 
-            dessinerCarte(slide2, 350, 120, 260, 340, "Étape 2 : Règlement Mobile", "Wave • Orange • MTN • Moov",
-                    "• Saisir ou sélectionner le montant en FCFA (ex: 2 000, 5 000, 10 000 F).\n\n" +
-                    "• Choisir son opérateur Mobile Money habituel.\n\n" +
-                    "• Confirmer la transaction sur son téléphone en toute sécurité.\n\n" +
-                    "• L'argent arrive directement sur le compte officiel de la chorale.");
+            dessinerCarteFlaticon(ppt, slide2, 350, 125, 260, 350, "💳", COLOR_EMERALD, COLOR_EMERALD_BG,
+                    "2. Payer avec son Mobile",
+                    "WAVE • ORANGE • MTN • MOOV",
+                    "• Choisir son montant en FCFA (ex: 2 000, 5 000, 10 000 F).\n\n" +
+                    "• Valider sur son téléphone en toute confiance.\n\n" +
+                    "• Les fonds sont crédités sur le compte officiel de la chorale.");
 
-            dessinerCarte(slide2, 640, 120, 260, 340, "Étape 3 : Reçu Numérique", "Preuve Infalsifiable",
-                    "• Affichage immédiat du reçu officiel avec référence unique datée (ex: SR-2026-1042).\n\n" +
-                    "• Bouton de partage WhatsApp en 1 clic pour transmettre la confirmation à son chef de pupitre.\n\n" +
-                    "• Téléchargeable en PDF pour ses archives personnelles.\n\n" +
-                    "• Fini les reçus papier perdus !");
+            dessinerCarteFlaticon(ppt, slide2, 640, 125, 260, 350, "✅", COLOR_GOLD, COLOR_AMBER_BG,
+                    "3. Reçu WhatsApp",
+                    "PREUVE INSTANTANÉE",
+                    "• Reçu officiel généré avec référence unique datée.\n\n" +
+                    "• Envoi en 1 clic sur WhatsApp à son chef de pupitre.\n\n" +
+                    "• Fini les contestations : tout est scellé et archivé.");
 
 
             // =================================================================
-            // SLIDE 3 / 5 : LE QUOTIDIEN DE LA TRÉSORIÈRE AUX RÉPÉTITIONS
+            // SLIDE 3 / 5 : LA TRÉSORERIE AUX RÉPÉTITIONS
             // =================================================================
             XSLFSlide slide3 = ppt.createSlide();
-            dessinerEnTete(slide3, "2. LE QUOTIDIEN DE LA TRÉSORIÈRE", "Suivi en direct pendant les répétitions et encaissement des espèces");
+            dessinerEnTeteClaire(slide3, "2. La Trésorerie aux Répétitions",
+                    "Pointage automatique en direct : respect du chant et gestion sereine des espèces");
 
-            dessinerCarte(slide3, 60, 120, 260, 340, "Suivi en Temps Réel", "Pendant les Chants",
-                    "• Dès qu'un choriste paie depuis sa place, l'opération apparaît instantanément sur l'écran de la trésorière.\n\n" +
-                    "• Statut 'Validé' certifié avec le nom du choriste et son pupitre (Soprano, Alto, Ténor, Basse).\n\n" +
-                    "• Plus besoin d'interrompre les répétitions pour faire l'appel des cotisations.");
+            dessinerCarteFlaticon(ppt, slide3, 60, 125, 260, 350, "⚡", COLOR_PRIMARY, COLOR_BLUE_BG,
+                    "Pointage en Direct",
+                    "ZÉRO INTERRUPTION",
+                    "• Les paiements des choristes apparaissent instantanément à l'écran.\n\n" +
+                    "• Badge 'Validé' vert automatique avec nom et pupitre.\n\n" +
+                    "• La répétition continue sans interruption pour les cotisations.");
 
-            dessinerCarte(slide3, 350, 120, 260, 340, "Gestion des Espèces", "Saisie Rapide en 1 Clic",
-                    "• Pour les choristes qui préfèrent régler en argent liquide :\n\n" +
-                    "• La trésorière enregistre l'encaissement en 5 secondes dans l'application.\n\n" +
-                    "• Le reçu est généré et la caisse physique est immédiatement synchronisée.\n\n" +
-                    "• Zéro risque d'écart ou d'oubli de comptage.");
+            dessinerCarteFlaticon(ppt, slide3, 350, 125, 260, 350, "💵", COLOR_EMERALD, COLOR_EMERALD_BG,
+                    "Saisie des Espèces",
+                    "EN 5 SECONDES",
+                    "• Pour ceux qui règlent en liquide :\n\n" +
+                    "• La trésorière enregistre l'encaissement en un clic.\n\n" +
+                    "• La caisse physique et l'application concordent au centime près.");
 
-            dessinerCarte(slide3, 640, 120, 260, 340, "Étanchéité des Deux Fonds", "Séparation Stricte",
+            dessinerCarteFlaticon(ppt, slide3, 640, 125, 260, 350, "⚖️", COLOR_GOLD, COLOR_AMBER_BG,
+                    "Deux Caisses Étanches",
+                    "SÉPARATION TOTALE",
                     "• Caisse Générale :\n" +
-                    "   Cotisations ordinaires, partitions, sono, uniformes, collations.\n\n" +
-                    "• Fonds de Soutien (Présidence & Anciens) :\n" +
-                    "   Dédié à la solidarité fraternelle (maladie, naissances, mariages, deuils).\n\n" +
-                    "• Aucun mélange d'argent entre les deux comptes !");
+                    "  Partitions, sonorisation, uniformes, collations.\n\n" +
+                    "• Fonds de Soutien :\n" +
+                    "  Solidarité fraternelle (santé, mariages, deuils).");
 
 
             // =================================================================
-            // SLIDE 4 / 5 : MAÎTRISE DES DÉPENSES & EXPORTS EXCEL EN 1 CLIC
+            // SLIDE 4 / 5 : DÉPENSES JUSTIFIÉES & EXPORTS EXCEL EN 1 CLIC
             // =================================================================
             XSLFSlide slide4 = ppt.createSlide();
-            dessinerEnTete(slide4, "3. MAÎTRISE DES DÉPENSES & EXPORTS EXCEL", "Une gestion rigoureuse de chaque franc décaissé et des bilans instantanés");
+            dessinerEnTeteClaire(slide4, "3. Maîtrise des Dépenses & Exports Excel",
+                    "Rigueur de chaque sortie d'argent et rapports officiels instantanés pour la Paroisse");
 
-            dessinerCarte(slide4, 60, 120, 400, 340, "Décaissements Rigoureux & Justifiés", "Traçabilité des Dépenses",
-                    "1. Règle d'or de la chorale :\n" +
-                    "   Aucun décaissement n'est effectué sans motif précis et sans pièce justificative.\n\n" +
-                    "2. Saisie détaillée :\n" +
-                    "   - Montant exact décaissé en FCFA\n" +
-                    "   - Motif précis (ex: Achat de pupitres, transport concert, collation)\n" +
-                    "   - Nom du bénéficiaire ou du fournisseur\n" +
-                    "   - Référence du reçu ou de la facturette.\n\n" +
-                    "3. Débit immédiat :\n" +
-                    "   Le solde disponible restant est mis à jour en direct pour éviter tout découvert imprévu.");
+            dessinerCarteFlaticonLarge(ppt, slide4, 60, 125, 400, 350, "🛡️", COLOR_ROSE_BG, new Color(225, 29, 72),
+                    "Zéro Dépense sans Justificatif",
+                    "RIGUEUR & RESPONSABILITÉ",
+                    "• Saisie obligatoire du montant, du motif et du bénéficiaire.\n\n" +
+                    "• Mention obligatoire du numéro de facture ou du ticket de caisse.\n\n" +
+                    "• Débit instantané du solde disponible : aucun risque de découvert.\n\n" +
+                    "• Historique complet consultable à tout moment avec horodatage.");
 
-            dessinerCarte(slide4, 500, 120, 400, 340, "Deux Exports Excel (.xlsx) en 1 Clic", "Documents Prêts pour la Paroisse",
-                    "1. Export Caisse Générale (.xlsx) :\n" +
-                    "   Bilan complet des recettes, dépenses et soldes nets. Historique exhaustif avec dates et donateurs.\n\n" +
-                    "2. Export Fonds de Soutien (.xlsx) :\n" +
-                    "   Rapport spécifique pour la Présidence et les Anciens, détaillant chaque soutien accordé et chaque contribution reçue.\n\n" +
-                    "3. Clarté pastorale :\n" +
-                    "   Fini les nuits blanches de calculs manuels : un document propre et officiel prêt pour le Curé et l'Assemblée Générale.");
+            dessinerCarteFlaticonLarge(ppt, slide4, 500, 125, 400, 350, "📈", COLOR_EMERALD_BG, COLOR_EMERALD,
+                    "Exports Excel (.xlsx) en 1 Clic",
+                    "DOCUMENTS OFFICIELS PRÊTS",
+                    "• Export Caisse Générale :\n" +
+                    "  Grand Livre complet des recettes et dépenses avec totaux nets.\n\n" +
+                    "• Export Fonds de Soutien :\n" +
+                    "  Bilan nominatif dédié pour la Présidence et les Anciens.\n\n" +
+                    "• Fini les nuits de calculs : document propre pour le Père Curé.");
 
 
             // =================================================================
-            // SLIDE 5 / 5 : SÉCURITÉ, CLÔTURE & INSTALLATION SMARTPHONE (PWA)
+            // SLIDE 5 / 5 : SÉCURITÉ, CLÔTURE & INSTALLATION PWA
             // =================================================================
             XSLFSlide slide5 = ppt.createSlide();
-            dessinerEnTete(slide5, "4. GOUVERNANCE, CLÔTURE & INSTALLATION PWA", "Confiance fraternelle, passation sereine et adoption facile par tous");
+            dessinerEnTeteClaire(slide5, "4. Gouvernance, Clôture & Installation",
+                    "Confiance pastorale, transition sereine de bureau et adoption facile sur smartphone");
 
-            dessinerCarte(slide5, 60, 120, 260, 340, "Sécurité des Rôles", "Discrétion & Rigueur",
-                    "• Rôle Trésorière :\n" +
-                    "   Saisie des entrées/sorties, suivi des soldes et téléchargement des exports Excel.\n\n" +
-                    "• Rôle Administrateur :\n" +
-                    "   Création et réinitialisation sécurisée des accès des trésorières lors des changements de mandat au bureau.\n\n" +
-                    "• Données confidentielles protégées.");
+            dessinerCarteFlaticon(ppt, slide5, 60, 125, 260, 350, "🔐", COLOR_PRIMARY, COLOR_BLUE_BG,
+                    "Rôles Protégés",
+                    "GOUVERNANCE SEREINE",
+                    "• Espace Trésorière :\n" +
+                    "  Saisie des entrées/sorties et consultation des soldes.\n\n" +
+                    "• Espace Administrateur :\n" +
+                    "  Création et renouvellement sécurisé des accès des trésorières.\n\n" +
+                    "• Confidentialité totale des données.");
 
-            dessinerCarte(slide5, 350, 120, 260, 340, "La Clôture Périodique", "Paix & Transparence",
-                    "• Concordance parfaite :\n" +
-                    "   (Recettes) - (Dépenses) = Solde Réel en caisse et sur Wave Pro.\n\n" +
+            dessinerCarteFlaticon(ppt, slide5, 350, 125, 260, 350, "🕊️", COLOR_EMERALD, COLOR_EMERALD_BG,
+                    "Clôture Périodique",
+                    "CONFIANCE DURABLE",
+                    "• Rapprochement infalsifiable :\n" +
+                    "  (Recettes) - (Dépenses) = Argent Réel en caisse et sur Wave Pro.\n\n" +
                     "• Procès-verbal officiel cosigné par la Trésorière et le Président.\n\n" +
-                    "• Présentation sereine devant le Curé et la communauté paroissiale : la rigueur au service de la foi.");
+                    "• Sérénité absolue devant la communauté.");
 
-            dessinerCarte(slide5, 640, 120, 260, 340, "Installation Smartphone", "Sur l'Écran d'Accueil",
-                    "• Sans passer par Google Play ni App Store :\n\n" +
+            dessinerCarteFlaticon(ppt, slide5, 640, 125, 260, 350, "📲", COLOR_GOLD, COLOR_AMBER_BG,
+                    "Sur Smartphone en 2 Clics",
+                    "SANS APPLICATION LOURDE",
                     "• Sur Android (Chrome) :\n" +
-                    "   Menu 3 points -> 'Installer l'application'.\n\n" +
+                    "  Menu 3 points -> 'Installer l'application'.\n\n" +
                     "• Sur iPhone (Safari) :\n" +
-                    "   Bouton Partager -> 'Sur l'écran d'accueil'.\n\n" +
-                    "• L'icône de la Chorale Salve Regina est prête pour chaque répétition !");
+                    "  Partager -> 'Sur l'écran d'accueil'.\n\n" +
+                    "• L'icône Salve Regina est prête sur le téléphone !");
 
-            // Enregistrement des fichiers PPTX
+
+            // Enregistrement des fichiers
             File dossierDocs = new File("c:\\francois\\miracleapp\\salve-regina-pwa\\docs");
             if (!dossierDocs.exists()) dossierDocs.mkdirs();
 
@@ -196,12 +227,12 @@ public class GenerateurPowerPointGuide {
                 }
             }
 
-            System.out.println("SUCCES_GENERATION_5_SLIDES: " + outDoc5.getAbsolutePath());
+            System.out.println("SUCCES_GENERATION_5_SLIDES_LUMINEUSES: " + outDoc5.getAbsolutePath());
         }
     }
 
     // =========================================================================
-    // UTILITAIRES GRAPHIQUES SLIDES
+    // UTILITAIRES GRAPHIQUES ÉPURÉS & FLATICONS
     // =========================================================================
 
     private void dessinerFond(XSLFSlide slide, Color color) {
@@ -212,75 +243,136 @@ public class GenerateurPowerPointGuide {
         bg.setLineColor(color);
     }
 
-    private void dessinerEnTete(XSLFSlide slide, String titre, String sousTitre) {
-        dessinerFond(slide, COLOR_BG_LIGHT);
+    private void dessinerEnTeteClaire(XSLFSlide slide, String titre, String sousTitre) {
+        // Fond de page blanc crème épuré
+        dessinerFond(slide, COLOR_BG_PAGE);
 
-        // Bandeau haut bleu nuit
+        // Bandeau haut blanc avec fine bordure basse
         XSLFAutoShape bandeau = slide.createAutoShape();
         bandeau.setShapeType(org.apache.poi.sl.usermodel.ShapeType.RECT);
-        bandeau.setAnchor(new Rectangle(0, 0, 960, 85));
-        bandeau.setFillColor(COLOR_NAVY);
-        bandeau.setLineColor(COLOR_NAVY);
+        bandeau.setAnchor(new Rectangle(0, 0, 960, 90));
+        bandeau.setFillColor(COLOR_WHITE);
+        bandeau.setLineColor(new Color(241, 245, 249));
 
-        // Liseré or sous bandeau
-        XSLFAutoShape lisere = slide.createAutoShape();
-        lisere.setShapeType(org.apache.poi.sl.usermodel.ShapeType.RECT);
-        lisere.setAnchor(new Rectangle(0, 85, 960, 4));
-        lisere.setFillColor(COLOR_GOLD);
-        lisere.setLineColor(COLOR_GOLD);
+        // Ligne d'accent or discrète
+        XSLFAutoShape ligne = slide.createAutoShape();
+        ligne.setShapeType(org.apache.poi.sl.usermodel.ShapeType.RECT);
+        ligne.setAnchor(new Rectangle(0, 90, 960, 2));
+        ligne.setFillColor(COLOR_GOLD);
+        ligne.setLineColor(COLOR_GOLD);
 
-        // Texte bandeau
+        // Textes d'en-tête
         XSLFTextBox box = slide.createTextBox();
-        box.setAnchor(new Rectangle(50, 12, 860, 65));
-        creerParagraphe(box, titre, COLOR_WHITE, 19, true, false);
-        creerParagraphe(box, sousTitre, new Color(254, 243, 199), 11, false, false);
+        box.setAnchor(new Rectangle(50, 15, 860, 65));
+        creerParagraphe(box, titre, COLOR_TEXT_MAIN, 20, true, false);
+        creerParagraphe(box, sousTitre, COLOR_TEXT_MUTED, 11, false, false);
     }
 
-    private void dessinerCarte(XSLFSlide slide, int x, int y, int w, int h, String titre, String badge, String texte) {
+    private void dessinerPiluleBadge(XSLFSlide slide, int x, int y, int w, int h, String texte, Color couleurTexte, Color couleurFond) {
+        XSLFAutoShape pilule = slide.createAutoShape();
+        pilule.setShapeType(org.apache.poi.sl.usermodel.ShapeType.ROUND_RECT);
+        pilule.setAnchor(new Rectangle(x, y, w, h));
+        pilule.setFillColor(couleurFond);
+        pilule.setLineColor(new Color(251, 191, 36));
+
+        XSLFTextBox box = slide.createTextBox();
+        box.setAnchor(new Rectangle(x + 10, y + 2, w - 20, h - 4));
+        creerParagraphe(box, texte, couleurTexte, 10, true, false);
+    }
+
+    private void dessinerCarteFlaticon(XMLSlideShow ppt, XSLFSlide slide, int x, int y, int w, int h,
+                                       String iconeChar, Color couleurIcone, Color couleurFondIcone,
+                                       String titre, String badge, String texte) throws Exception {
+
+        // Carte blanche moderne avec bordure très douce
         XSLFAutoShape carte = slide.createAutoShape();
         carte.setShapeType(org.apache.poi.sl.usermodel.ShapeType.ROUND_RECT);
         carte.setAnchor(new Rectangle(x, y, w, h));
-        carte.setFillColor(COLOR_CARD_BG);
-        carte.setLineColor(new Color(226, 232, 240));
+        carte.setFillColor(COLOR_WHITE);
+        carte.setLineColor(COLOR_CARD_BORDER);
 
-        // Barre d'accentuation or
-        XSLFAutoShape barre = slide.createAutoShape();
-        barre.setShapeType(org.apache.poi.sl.usermodel.ShapeType.RECT);
-        barre.setAnchor(new Rectangle(x, y, w, 6));
-        barre.setFillColor(COLOR_GOLD);
-        barre.setLineColor(COLOR_GOLD);
+        // Générer le Flaticon PNG haute résolution circulaire
+        byte[] iconeBytes = creerImageFlaticon(iconeChar, couleurIcone, couleurFondIcone);
+        XSLFPictureData picData = ppt.addPicture(iconeBytes, PictureData.PictureType.PNG);
+        XSLFPictureShape pic = slide.createPicture(picData);
+        pic.setAnchor(new Rectangle(x + 20, y + 20, 48, 48));
 
-        // Contenu
+        // Textes de la carte
         XSLFTextBox box = slide.createTextBox();
-        box.setAnchor(new Rectangle(x + 15, y + 15, w - 30, h - 30));
-        creerParagraphe(box, titre, COLOR_NAVY, 13, true, false);
-        creerParagraphe(box, badge.toUpperCase(), COLOR_GOLD, 9, true, false);
-        creerParagraphe(box, "\n" + texte, COLOR_DARK, 10, false, false);
+        box.setAnchor(new Rectangle(x + 20, y + 78, w - 40, h - 90));
+        creerParagraphe(box, badge.toUpperCase(), couleurIcone, 9, true, false);
+        creerParagraphe(box, titre, COLOR_TEXT_MAIN, 13, true, false);
+        creerParagraphe(box, "\n" + texte, COLOR_TEXT_MUTED, 10, false, false);
     }
 
-    private void dessinerCartePlein(XSLFSlide slide, int x, int y, int w, int h, String titre, String badge, String texte) {
+    private void dessinerCarteFlaticonLarge(XMLSlideShow ppt, XSLFSlide slide, int x, int y, int w, int h,
+                                            String iconeChar, Color couleurFondIcone, Color couleurIcone,
+                                            String titre, String badge, String texte) throws Exception {
+
         XSLFAutoShape carte = slide.createAutoShape();
         carte.setShapeType(org.apache.poi.sl.usermodel.ShapeType.ROUND_RECT);
         carte.setAnchor(new Rectangle(x, y, w, h));
-        carte.setFillColor(new Color(30, 64, 175)); // Bleu vif soutenu
-        carte.setLineColor(COLOR_GOLD);
+        carte.setFillColor(COLOR_WHITE);
+        carte.setLineColor(COLOR_CARD_BORDER);
+
+        byte[] iconeBytes = creerImageFlaticon(iconeChar, couleurIcone, couleurFondIcone);
+        XSLFPictureData picData = ppt.addPicture(iconeBytes, PictureData.PictureType.PNG);
+        XSLFPictureShape pic = slide.createPicture(picData);
+        pic.setAnchor(new Rectangle(x + 24, y + 24, 52, 52));
 
         XSLFTextBox box = slide.createTextBox();
-        box.setAnchor(new Rectangle(x + 15, y + 15, w - 30, h - 30));
-        creerParagraphe(box, titre, COLOR_GOLD, 14, true, false);
-        creerParagraphe(box, badge.toUpperCase(), COLOR_AMBER_BG, 9, true, false);
-        creerParagraphe(box, "\n" + texte, COLOR_WHITE, 11, false, false);
+        box.setAnchor(new Rectangle(x + 24, y + 86, w - 48, h - 96));
+        creerParagraphe(box, badge.toUpperCase(), couleurIcone, 9, true, false);
+        creerParagraphe(box, titre, COLOR_TEXT_MAIN, 14, true, false);
+        creerParagraphe(box, "\n" + texte, COLOR_TEXT_MUTED, 10, false, false);
+    }
+
+    private byte[] creerImageFlaticon(String symbole, Color couleurSymbole, Color couleurFond) throws Exception {
+        int taille = 128;
+        BufferedImage img = new BufferedImage(taille, taille, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = img.createGraphics();
+
+        // Rendu ultra-net et antialiasing
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+        // Fond cercle pastel
+        g2.setColor(couleurFond);
+        g2.fill(new Ellipse2D.Double(4, 4, taille - 8, taille - 8));
+
+        // Bordure délicate
+        g2.setColor(couleurSymbole);
+        g2.setStroke(new BasicStroke(3.0f));
+        g2.draw(new Ellipse2D.Double(4, 4, taille - 8, taille - 8));
+
+        // Glyphe / Icône centré
+        g2.setColor(couleurSymbole);
+        Font font = new Font("Segoe UI Emoji", Font.BOLD, 54);
+        g2.setFont(font);
+
+        FontMetrics fm = g2.getFontMetrics();
+        int strWidth = fm.stringWidth(symbole);
+        int strHeight = fm.getAscent();
+        int x = (taille - strWidth) / 2;
+        int y = ((taille - fm.getHeight()) / 2) + fm.getAscent() + 2;
+
+        g2.drawString(symbole, x, y);
+        g2.dispose();
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ImageIO.write(img, "png", baos);
+        return baos.toByteArray();
     }
 
     private void creerParagraphe(XSLFTextBox box, String texte, Color couleur, int taille, boolean gras, boolean italique) {
         XSLFTextParagraph p = box.addNewTextParagraph();
-        p.setSpaceAfter(4.0);
+        p.setSpaceAfter(3.0);
         XSLFTextRun r = p.addNewTextRun();
         r.setText(texte);
         r.setFontColor(couleur);
         r.setFontSize((double) taille);
         r.setBold(gras);
         r.setItalic(italique);
-        r.setFontFamily("Calibri");
+        r.setFontFamily("Segoe UI");
     }
 }
