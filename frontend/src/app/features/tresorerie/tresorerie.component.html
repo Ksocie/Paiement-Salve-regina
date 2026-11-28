@@ -1,0 +1,916 @@
+<div class="min-h-screen bg-surface flex flex-col pb-16">
+  <!-- EN-TÊTE FIXE / STICKY -->
+  <header class="bg-surface-container-lowest border-b border-outline-variant/30 sticky top-0 z-30 shadow-xs px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <a
+        routerLink="/accueil"
+        class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary active:scale-90 transition-all"
+        title="Retour à l'accueil">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+      </a>
+      <div>
+        <h1 class="font-serif-sacred text-lg sm:text-xl font-bold text-on-surface">Espace Trésorerie &amp; Bureau</h1>
+        <p class="text-[11px] text-on-surface-variant">Chorale Salve Regina • Gestion &amp; Transparence</p>
+      </div>
+    </div>
+
+    <!-- Statut connecté / Déconnexion -->
+    <div class="flex items-center gap-2">
+      <div class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border"
+           [ngClass]="estAdmin ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-emerald-50 text-emerald-900 border-emerald-200'">
+        <span class="material-symbols-outlined text-[14px]" [ngClass]="estAdmin ? 'text-amber-700' : 'text-emerald-600'">
+          {{ estAdmin ? 'admin_panel_settings' : 'verified_user' }}
+        </span>
+        <span>{{ nomConnecte }}</span>
+        <span class="text-[10px] opacity-75 font-normal">({{ estAdmin ? 'Admin' : 'Trésorière' }})</span>
+      </div>
+
+      <button
+        type="button"
+        (click)="deconnecter()"
+        class="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 flex items-center gap-1 transition-all active:scale-95 cursor-pointer"
+        title="Se déconnecter">
+        <span class="material-symbols-outlined text-[16px]">logout</span>
+        <span class="hidden sm:inline">Déconnexion</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
+
+    <!-- BARRE D'ONGLETS DE NAVIGATION -->
+    <nav class="flex items-center gap-1.5 p-1.5 bg-surface-container-low rounded-2xl border border-outline-variant/30 flex-wrap sm:flex-nowrap">
+      <button
+        type="button"
+        (click)="changerPage('SOLDES')"
+        [ngClass]="pageActive === 'SOLDES' ? 'bg-primary text-on-primary font-bold shadow-sm' : 'text-on-surface-variant font-medium hover:text-on-surface hover:bg-surface-container'"
+        class="flex-1 py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+        <span class="material-symbols-outlined text-[17px]">account_balance</span>
+        <span>Soldes &amp; Trésorerie</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="changerPage('HISTORIQUE')"
+        [ngClass]="pageActive === 'HISTORIQUE' ? 'bg-primary text-on-primary font-bold shadow-sm' : 'text-on-surface-variant font-medium hover:text-on-surface hover:bg-surface-container'"
+        class="flex-1 py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+        <span class="material-symbols-outlined text-[17px]">receipt_long</span>
+        <span>Historique</span>
+      </button>
+
+      <a
+        routerLink="/gestion-rubriques"
+        class="py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 text-on-surface-variant font-medium hover:text-on-surface hover:bg-surface-container transition-all">
+        <span class="material-symbols-outlined text-[17px]">tune</span>
+        <span>Actions &amp; Événements</span>
+      </a>
+
+      <!-- Onglet Administrateur réservé -->
+      <button
+        *ngIf="estAdmin"
+        type="button"
+        (click)="changerPage('COMPTES')"
+        [ngClass]="pageActive === 'COMPTES' ? 'bg-amber-700 text-white font-bold shadow-sm' : 'text-amber-900 bg-amber-50/80 hover:bg-amber-100 font-semibold border border-amber-200/60'"
+        class="py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+        <span class="material-symbols-outlined text-[17px]">manage_accounts</span>
+        <span>Comptes Trésorières</span>
+      </button>
+    </nav>
+
+    <!-- ================================================================= -->
+    <!-- SOUS-PAGE 1 : SOLDES & COMPTES                                    -->
+    <!-- ================================================================= -->
+    <section *ngIf="pageActive === 'SOLDES'" class="flex flex-col gap-4 animate-fadeIn">
+
+      <!-- CARTES DE SOLDES CÔTE À CÔTE -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+
+        <!-- CARTE 1 : SOLDE GÉNÉRAL (Caisse Chorale) -->
+        <div class="bg-gradient-to-br from-emerald-50 to-teal-50/70 rounded-2xl p-4 sm:p-5 border border-emerald-200 shadow-sm flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between pb-2 border-b border-emerald-200/60">
+            <div class="flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[20px] text-emerald-700">account_balance_wallet</span>
+              <span class="text-xs font-bold text-emerald-950 uppercase tracking-wider">Solde Général</span>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">Caisse Globale</span>
+          </div>
+
+          <div class="my-1 flex flex-col">
+            <span class="text-xs text-emerald-800 font-medium">Solde Restant Disponible</span>
+            <div class="text-3xl font-black text-emerald-900 leading-tight">
+              {{ (bilan?.soldeGeneral || 0) | number }} FCFA
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-200/60 text-xs">
+            <div>
+              <span class="text-[10px] text-emerald-700/80 block font-medium">Total Collecté</span>
+              <span class="font-bold text-emerald-950 text-sm">{{ (bilan?.totalCollecteGeneral || 0) | number }} F</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-rose-700/80 block font-medium">Total Décaissé</span>
+              <span class="font-bold text-rose-700 text-sm">- {{ (bilan?.totalDecaisseGeneral || 0) | number }} F</span>
+            </div>
+          </div>
+
+          <!-- Bouton direct de décaissement sur le solde général -->
+          <button
+            type="button"
+            (click)="ouvrirModalDecaissement('GENERAL')"
+            class="w-full mt-1 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition-all cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">remove_circle</span>
+            <span>Décaisser sur la Caisse Générale</span>
+          </button>
+        </div>
+
+        <!-- CARTE 2 : FONDS DE SOUTIEN (Présidence & Anciens) -->
+        <div class="bg-gradient-to-br from-amber-50 to-yellow-50/60 rounded-2xl p-4 sm:p-5 border border-amber-200 shadow-sm flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between pb-2 border-b border-amber-200/70">
+            <div class="flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[20px] text-amber-700">handshake</span>
+              <span class="text-xs font-bold text-amber-950 uppercase tracking-wider">Fonds de Soutien</span>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">Présidence &amp; Anciens</span>
+          </div>
+
+          <div class="my-1 flex flex-col">
+            <span class="text-xs text-amber-800 font-medium">Solde Restant du Fonds</span>
+            <div class="text-3xl font-black text-amber-900 leading-tight">
+              {{ (bilan?.soldeFondsSoutien || 0) | number }} FCFA
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-amber-200/70 text-xs">
+            <div>
+              <span class="text-[10px] text-amber-700/80 block font-medium">Total Cotisé</span>
+              <span class="font-bold text-amber-950 text-sm">{{ (bilan?.totalCollecteFondsSoutien || 0) | number }} F</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-rose-700/80 block font-medium">Total Décaissé</span>
+              <span class="font-bold text-rose-700 text-sm">- {{ (bilan?.totalDecaisseFondsSoutien || 0) | number }} F</span>
+            </div>
+          </div>
+
+          <!-- Bouton direct de décaissement sur le fonds de soutien -->
+          <button
+            type="button"
+            (click)="ouvrirModalDecaissement('FONDS_SOUTIEN')"
+            class="w-full mt-1 py-2 px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition-all cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">remove_circle</span>
+            <span>Décaisser sur le Fonds de Soutien</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ACTIONS GLOBALES & EXPORT EXCEL -->
+      <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-surface-container-low rounded-2xl border border-outline-variant/30">
+        <div>
+          <span class="text-xs font-bold text-on-surface block">Rapports Financiers &amp; Exports Excel</span>
+          <span class="text-[11px] text-on-surface-variant">Exportez les écritures comptables sous format Excel (.xlsx)</span>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            [disabled]="enExportExcel"
+            (click)="exporterExcelGlobal()"
+            class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer disabled:opacity-50">
+            <span *ngIf="enExportExcel" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+            <span class="material-symbols-outlined text-[16px]">table_view</span>
+            <span>Exporter en Excel (.xlsx)</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="afficherReportingFonds = true"
+            class="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">summarize</span>
+            <span>Rapport Fonds de Soutien</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- HISTORIQUE DES DÉCAISSEMENTS (SORTIES) -->
+      <div class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between px-1 flex-wrap gap-2">
+          <span class="text-xs font-bold text-on-surface uppercase tracking-wider">
+            Sorties de caisse enregistrées
+          </span>
+
+          <!-- Filtres par compte débité -->
+          <div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-xl text-xs">
+            <button
+              type="button"
+              (click)="filtreTypeDecaissement = 'TOUS'"
+              [ngClass]="filtreTypeDecaissement === 'TOUS' ? 'bg-surface-container-lowest text-primary font-bold shadow-2xs' : 'text-on-surface-variant'"
+              class="px-2.5 py-1 rounded-lg transition-all">
+              Tous
+            </button>
+            <button
+              type="button"
+              (click)="filtreTypeDecaissement = 'GENERAL'"
+              [ngClass]="filtreTypeDecaissement === 'GENERAL' ? 'bg-surface-container-lowest text-emerald-800 font-bold shadow-2xs' : 'text-on-surface-variant'"
+              class="px-2.5 py-1 rounded-lg transition-all">
+              Caisse Générale
+            </button>
+            <button
+              type="button"
+              (click)="filtreTypeDecaissement = 'FONDS_SOUTIEN'"
+              [ngClass]="filtreTypeDecaissement === 'FONDS_SOUTIEN' ? 'bg-surface-container-lowest text-amber-800 font-bold shadow-2xs' : 'text-on-surface-variant'"
+              class="px-2.5 py-1 rounded-lg transition-all">
+              Fonds de Soutien
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="decaissementsFiltres.length === 0" class="py-8 text-center text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
+          Aucun décaissement enregistré pour ce critère.
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <div
+            *ngFor="let d of decaissementsFiltres"
+            class="bg-surface-container-lowest rounded-xl p-3 shadow-xs border border-outline-variant/30 flex items-center justify-between hover:bg-surface-container-low/50 transition-all">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-800 flex items-center justify-center font-bold text-xs shrink-0">
+                <span class="material-symbols-outlined text-[16px]">trending_down</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-bold text-xs text-on-surface truncate">{{ d.motif }}</span>
+                <div class="flex items-center gap-1.5 text-[10px] text-on-surface-variant flex-wrap">
+                  <span class="px-1.5 py-0.5 rounded font-bold"
+                        [ngClass]="d.typeFonds === 'FONDS_SOUTIEN' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'">
+                    {{ d.typeFonds === 'FONDS_SOUTIEN' ? 'Fonds de soutien' : 'Caisse générale' }}
+                  </span>
+                  <span *ngIf="d.beneficiaire">• Bénéficiaire: <b>{{ d.beneficiaire }}</b></span>
+                  <span *ngIf="d.auteur">• Par: {{ d.auteur }}</span>
+                  <span>• {{ d.dateCreation | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0 pl-2">
+              <span class="font-extrabold text-sm text-rose-700">- {{ d.montant | number }} F</span>
+              <button
+                *ngIf="d.id"
+                type="button"
+                (click)="supprimerDecaissement(d.id)"
+                class="w-7 h-7 rounded-lg text-outline hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer"
+                title="Supprimer le décaissement">
+                <span class="material-symbols-outlined text-[16px]">delete</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SOUS-PAGE 2 : HISTORIQUE DES TRANSACTIONS                        -->
+    <!-- =============================================================== -->
+    <section *ngIf="pageActive === 'HISTORIQUE'" class="flex flex-col gap-3.5 animate-fadeIn">
+
+      <!-- Barre de recherche & Filtres déroulants stylisés -->
+      <div class="bg-surface-container-low p-3 sm:p-4 rounded-2xl border border-outline-variant/30 flex flex-col gap-2.5">
+        <!-- Recherche textuelle -->
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+          <input
+            type="text"
+            [(ngModel)]="rechercheTexte"
+            (input)="appliquerFiltre()"
+            placeholder="Rechercher par nom, téléphone, motif ou réf..."
+            class="w-full pl-9 pr-8 py-2 bg-surface-container-lowest rounded-xl text-xs font-medium text-on-surface placeholder:text-outline border border-outline-variant/40 focus:border-primary focus:outline-none transition-all">
+          <button
+            *ngIf="rechercheTexte"
+            type="button"
+            (click)="rechercheTexte = ''; appliquerFiltre()"
+            class="absolute right-2.5 p-0.5 text-outline hover:text-on-surface">
+            <span class="material-symbols-outlined text-[16px]">close</span>
+          </button>
+        </div>
+
+        <!-- Filtres Déroulants Stylisés (Rubrique & Pupitre) -->
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <!-- Dropdown Rubrique -->
+          <div class="flex flex-col gap-0.5 relative">
+            <label class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Rubrique</label>
+            
+            <button
+              type="button"
+              (click)="dropdownRubriqueFiltreOuvert = !dropdownRubriqueFiltreOuvert; dropdownPupitreFiltreOuvert = false"
+              class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/40 hover:border-primary/50 text-xs font-semibold text-on-surface transition-all cursor-pointer shadow-2xs">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="material-symbols-outlined text-[16px] text-primary shrink-0">{{ getIconeMotif(motifFiltre) }}</span>
+                <span class="truncate text-[11px]">{{ getLibelleMotifFiltre() }}</span>
+              </div>
+              <span class="material-symbols-outlined text-[16px] text-outline shrink-0 transition-transform duration-200" [class.rotate-180]="dropdownRubriqueFiltreOuvert">expand_more</span>
+            </button>
+
+            <!-- Backdrop pour fermer au clic extérieur -->
+            <div
+              *ngIf="dropdownRubriqueFiltreOuvert"
+              (click)="dropdownRubriqueFiltreOuvert = false"
+              class="fixed inset-0 z-40 bg-black/5"></div>
+
+            <!-- Menu flottant Rubriques -->
+            <div
+              *ngIf="dropdownRubriqueFiltreOuvert"
+              class="absolute left-0 right-0 top-full mt-1 bg-surface-container-lowest rounded-xl shadow-xl border border-primary/20 py-1 z-50 max-h-64 overflow-y-auto animate-fadeIn divide-y divide-outline-variant/10">
+              <button
+                type="button"
+                (click)="selectionnerMotifFiltre('TOUS')"
+                [ngClass]="motifFiltre === 'TOUS' ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface hover:bg-surface-container-low font-medium'"
+                class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs transition-all">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-[16px]">category</span>
+                  <span class="truncate text-xs">Toutes les rubriques</span>
+                </div>
+                <span *ngIf="motifFiltre === 'TOUS'" class="material-symbols-outlined text-[16px] text-primary shrink-0">check_circle</span>
+              </button>
+              <button
+                *ngFor="let m of motifsDisponibles"
+                type="button"
+                (click)="selectionnerMotifFiltre(m.code)"
+                [ngClass]="motifFiltre === m.code ? 'bg-primary/10 text-primary font-bold' : 'text-on-surface hover:bg-surface-container-low font-medium'"
+                class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs transition-all">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-[16px]">{{ getIconeMotif(m.code) }}</span>
+                  <span class="truncate text-xs">{{ m.libelle }}</span>
+                </div>
+                <span *ngIf="motifFiltre === m.code" class="material-symbols-outlined text-[16px] text-primary shrink-0">check_circle</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dropdown Pupitre -->
+          <div class="flex flex-col gap-0.5 relative">
+            <label class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Pupitre</label>
+
+            <button
+              type="button"
+              (click)="dropdownPupitreFiltreOuvert = !dropdownPupitreFiltreOuvert; dropdownRubriqueFiltreOuvert = false"
+              class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/40 hover:border-primary/50 text-xs font-semibold text-on-surface transition-all cursor-pointer shadow-2xs">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="material-symbols-outlined text-[16px] text-secondary shrink-0">{{ getIconePupitre(pupitreFiltre) }}</span>
+                <span class="truncate text-[11px]">{{ getLibellePupitreFiltre() }}</span>
+              </div>
+              <span class="material-symbols-outlined text-[16px] text-outline shrink-0 transition-transform duration-200" [class.rotate-180]="dropdownPupitreFiltreOuvert">expand_more</span>
+            </button>
+
+            <!-- Backdrop -->
+            <div
+              *ngIf="dropdownPupitreFiltreOuvert"
+              (click)="dropdownPupitreFiltreOuvert = false"
+              class="fixed inset-0 z-40 bg-black/5"></div>
+
+            <!-- Menu flottant Pupitres -->
+            <div
+              *ngIf="dropdownPupitreFiltreOuvert"
+              class="absolute left-0 right-0 top-full mt-1 bg-surface-container-lowest rounded-xl shadow-xl border border-primary/20 py-1 z-50 max-h-64 overflow-y-auto animate-fadeIn divide-y divide-outline-variant/10">
+              <button
+                type="button"
+                (click)="selectionnerPupitreFiltre('TOUS')"
+                [ngClass]="pupitreFiltre === 'TOUS' ? 'bg-secondary/15 text-secondary font-bold' : 'text-on-surface hover:bg-surface-container-low font-medium'"
+                class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs transition-all">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-[16px]">groups</span>
+                  <span class="truncate text-xs">Tous les pupitres</span>
+                </div>
+                <span *ngIf="pupitreFiltre === 'TOUS'" class="material-symbols-outlined text-[16px] text-secondary shrink-0">check_circle</span>
+              </button>
+              <button
+                *ngFor="let p of pupitres"
+                type="button"
+                (click)="selectionnerPupitreFiltre(p)"
+                [ngClass]="pupitreFiltre === p ? 'bg-secondary/15 text-secondary font-bold' : 'text-on-surface hover:bg-surface-container-low font-medium'"
+                class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs transition-all">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="material-symbols-outlined text-[16px]">{{ getIconePupitre(p) }}</span>
+                  <span class="truncate text-xs">{{ p }}</span>
+                </div>
+                <span *ngIf="pupitreFiltre === p" class="material-symbols-outlined text-[16px] text-secondary shrink-0">check_circle</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Synthèse du filtre & Export Excel -->
+        <div class="flex items-center justify-between pt-1 border-t border-outline-variant/20 text-xs flex-wrap gap-2">
+          <span class="text-[11px] text-on-surface-variant">
+            <b>{{ versementsFiltres.length }}</b> versement(s) • Total : <b class="text-primary">{{ totalVersementsFiltres | number }} FCFA</b>
+          </span>
+
+          <button
+            type="button"
+            [disabled]="enExportExcel"
+            (click)="exporterExcelGlobal()"
+            class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs transition-all cursor-pointer disabled:opacity-50">
+            <span class="material-symbols-outlined text-[14px]">table_view</span>
+            <span>Exporter en Excel (.xlsx)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- LISTE DES TRANSACTIONS ENCAISSÉES -->
+      <div class="flex flex-col gap-2">
+        <div *ngIf="chargementDonnees" class="py-8 text-center text-xs text-on-surface-variant flex flex-col items-center gap-2">
+          <div class="w-7 h-7 border-3 border-primary border-t-transparent rounded-full animate-spin"></div>
+          <span>Chargement des transactions...</span>
+        </div>
+
+        <div *ngIf="!chargementDonnees && versementsFiltres.length === 0" class="py-12 text-center text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
+          Aucun versement ne correspond aux critères de recherche.
+        </div>
+
+        <div
+          *ngFor="let v of versementsFiltres"
+          (click)="recuSelectionne = v"
+          class="bg-surface-container-lowest rounded-xl p-3 shadow-xs border border-outline-variant/30 flex items-center justify-between hover:bg-surface-container-low cursor-pointer active:scale-[0.99] transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-primary-fixed text-primary flex items-center justify-center font-bold text-xs shrink-0">
+              {{ v.nomDonateur ? v.nomDonateur.charAt(0).toUpperCase() : 'C' }}
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span class="font-bold text-xs text-on-surface truncate">{{ v.nomDonateur }}</span>
+              <div class="flex items-center gap-1.5 text-[11px] text-on-surface-variant flex-wrap">
+                <span class="px-1.5 py-0.2 rounded bg-surface-container text-[10px] font-bold">{{ v.pupitreLibelle || v.pupitre }}</span>
+                <span>•</span>
+                <span class="text-secondary font-semibold">{{ v.motifLibelle || v.motif }}</span>
+                <span *ngIf="v.dateCreation" class="text-outline text-[10px]">• {{ v.dateCreation | date:'dd/MM/yyyy HH:mm' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-end shrink-0 pl-2">
+            <span class="font-bold text-sm text-primary">+ {{ v.montant | number }} F</span>
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full text-emerald-800 bg-emerald-50">
+              {{ v.operateur }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- SOUS-PAGE 3 : COMPTES TRÉSORIÈRES (ADMINISTRATEUR UNIQUEMENT)    -->
+    <!-- =============================================================== -->
+    <section *ngIf="pageActive === 'COMPTES' && estAdmin" class="flex flex-col gap-4 animate-fadeIn">
+
+      <!-- En-tête gestion des comptes -->
+      <div class="flex items-center justify-between p-4 bg-surface-container-low rounded-2xl border border-outline-variant/30 flex-wrap gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px]">manage_accounts</span>
+          </div>
+          <div>
+            <h2 class="font-serif-sacred text-base sm:text-lg font-bold text-on-surface">Comptes Trésorières</h2>
+            <p class="text-xs text-on-surface-variant">Créez et administrez les comptes autorisés à se connecter</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          (click)="ouvrirModalAjoutCompte()"
+          class="px-4 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">person_add</span>
+          <span>Ajouter une trésorière</span>
+        </button>
+      </div>
+
+      <!-- Indicateur chargement comptes -->
+      <div *ngIf="chargementComptes" class="py-8 flex flex-col items-center justify-center gap-2">
+        <div class="w-7 h-7 border-3 border-amber-700 border-t-transparent rounded-full animate-spin"></div>
+        <span class="text-xs text-on-surface-variant">Chargement des comptes...</span>
+      </div>
+
+      <!-- Grille des comptes enregistrés -->
+      <div *ngIf="!chargementComptes" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div
+          *ngFor="let c of comptesAdmin"
+          class="bg-surface-container-lowest rounded-2xl p-4 shadow-xs border border-outline-variant/30 flex flex-col justify-between gap-3 hover:border-amber-300 transition-all">
+
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1"
+                [ngClass]="c.role === 'ROLE_ADMIN' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'">
+                <span class="material-symbols-outlined text-[13px]">
+                  {{ c.role === 'ROLE_ADMIN' ? 'admin_panel_settings' : 'badge' }}
+                </span>
+                <span>{{ c.role === 'ROLE_ADMIN' ? 'Administrateur' : 'Trésorière' }}</span>
+              </span>
+
+              <!-- Badge Statut -->
+              <span
+                class="px-2 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1"
+                [ngClass]="c.actif ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'">
+                <span class="w-1.5 h-1.5 rounded-full" [ngClass]="c.actif ? 'bg-emerald-600' : 'bg-rose-600'"></span>
+                <span>{{ c.actif ? 'Actif' : 'Suspendu' }}</span>
+              </span>
+            </div>
+
+            <div>
+              <h3 class="font-bold text-sm text-on-surface">{{ c.nom }}</h3>
+              <p class="text-xs text-on-surface-variant font-medium mt-0.5">
+                Identifiant : <code class="bg-surface-container px-1.5 py-0.5 rounded font-mono text-primary font-bold">{{ c.identifiant }}</code>
+              </p>
+              <p *ngIf="c.telephone" class="text-[11px] text-outline mt-0.5">
+                Tél : {{ c.telephone }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Actions sur le compte -->
+          <div class="pt-2 border-t border-outline-variant/20 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5">
+              <!-- Bouton Toggle Statut -->
+              <button
+                type="button"
+                (click)="toggleStatutCompte(c)"
+                [title]="c.actif ? 'Suspendre ce compte' : 'Activer ce compte'"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer"
+                [ngClass]="c.actif ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'">
+                {{ c.actif ? 'Suspendre' : 'Activer' }}
+              </button>
+
+              <!-- Bouton Réinitialiser Mot de Passe -->
+              <button
+                type="button"
+                (click)="ouvrirModalReinitialiserMdp(c)"
+                title="Modifier le mot de passe"
+                class="px-2 py-1 rounded-lg text-[11px] font-medium bg-surface-container hover:bg-surface-container-high text-on-surface-variant flex items-center gap-1 transition-all cursor-pointer">
+                <span class="material-symbols-outlined text-[13px]">key</span>
+                <span>Mot de passe</span>
+              </button>
+            </div>
+
+            <!-- Bouton Supprimer -->
+            <button
+              *ngIf="c.role !== 'ROLE_ADMIN'"
+              type="button"
+              (click)="supprimerCompte(c)"
+              title="Supprimer ce compte"
+              class="w-7 h-7 rounded-lg text-outline hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-all cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">delete</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- MODAL : ENREGISTRER UN DÉCAISSEMENT                                 -->
+  <!-- =================================================================== -->
+  <div *ngIf="afficherModalDecaissement" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-5 shadow-xl border border-outline-variant/30 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between pb-2 border-b border-outline-variant/20">
+        <h3 class="font-serif-sacred text-base font-bold text-on-surface flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-rose-600 text-[20px]">trending_down</span>
+          Enregistrer un décaissement
+        </h3>
+        <button
+          type="button"
+          (click)="afficherModalDecaissement = false"
+          class="text-outline hover:text-on-surface">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <!-- Compte à débiter -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[11px] font-bold text-on-surface-variant">Compte à débiter :</label>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button
+            type="button"
+            (click)="nouveauDecaissementType = 'GENERAL'"
+            [ngClass]="nouveauDecaissementType === 'GENERAL' ? 'bg-emerald-700 text-white font-bold shadow-xs' : 'bg-surface-container text-on-surface-variant'"
+            class="py-2.5 px-2.5 rounded-xl transition-all text-center cursor-pointer">
+            Caisse Générale
+          </button>
+          <button
+            type="button"
+            (click)="nouveauDecaissementType = 'FONDS_SOUTIEN'"
+            [ngClass]="nouveauDecaissementType === 'FONDS_SOUTIEN' ? 'bg-amber-700 text-white font-bold shadow-xs' : 'bg-surface-container text-on-surface-variant'"
+            class="py-2.5 px-2.5 rounded-xl transition-all text-center cursor-pointer">
+            Fonds de Soutien
+          </button>
+        </div>
+      </div>
+
+      <!-- Montant -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[11px] font-semibold text-on-surface">Montant (FCFA) *</label>
+        <input
+          type="number"
+          min="100"
+          [(ngModel)]="nouveauDecaissementMontant"
+          placeholder="Ex: 25000"
+          class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-sm font-bold text-on-surface border border-outline-variant/40 focus:border-rose-600 focus:outline-none">
+      </div>
+
+      <!-- Motif -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[11px] font-semibold text-on-surface">Motif / Justificatif du retrait *</label>
+        <input
+          type="text"
+          [(ngModel)]="nouveauDecaissementMotif"
+          placeholder="Ex: Sonorisation, déplacement, achat partitions..."
+          class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs text-on-surface border border-outline-variant/40 focus:border-rose-600 focus:outline-none">
+      </div>
+
+      <!-- Bénéficiaire -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[11px] font-semibold text-on-surface">Bénéficiaire</label>
+        <input
+          type="text"
+          [(ngModel)]="nouveauDecaissementBeneficiaire"
+          placeholder="Ex: Technicien, Chef de choeur, Prestataire..."
+          class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs text-on-surface border border-outline-variant/40 focus:border-rose-600 focus:outline-none">
+      </div>
+
+      <!-- Auteur -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[11px] font-semibold text-on-surface">Enregistré par (Auteur)</label>
+        <input
+          type="text"
+          [(ngModel)]="nouveauDecaissementAuteur"
+          placeholder="Nom de la trésorière"
+          class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs text-on-surface border border-outline-variant/40 focus:border-rose-600 focus:outline-none">
+      </div>
+
+      <div *ngIf="erreurDecaissement" class="p-2.5 rounded-xl bg-rose-50 text-rose-800 text-xs font-semibold flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px] text-rose-600">error</span>
+        <span>{{ erreurDecaissement }}</span>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-outline-variant/30">
+        <button
+          type="button"
+          (click)="afficherModalDecaissement = false"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold text-on-surface-variant hover:bg-surface-container cursor-pointer">
+          Annuler
+        </button>
+        <button
+          type="button"
+          [disabled]="chargementDecaissement"
+          (click)="validerNouveauDecaissement()"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md flex items-center gap-1.5 disabled:opacity-50 cursor-pointer">
+          <span *ngIf="chargementDecaissement" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          <span>Confirmer le retrait</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL : REPORTING OFFICIEL DU FONDS DE SOUTIEN (EXCEL .XLSX)        -->
+  <!-- =================================================================== -->
+  <div *ngIf="afficherReportingFonds" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md animate-fadeIn">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-amber-300 flex flex-col max-h-[90vh] overflow-hidden relative">
+      <button
+        type="button"
+        (click)="afficherReportingFonds = false"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant cursor-pointer">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+
+      <div class="flex flex-col gap-1 pb-3 border-b border-amber-200">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[24px] text-amber-700">handshake</span>
+          <h3 class="font-serif-sacred text-xl font-bold text-amber-950">Reporting du Fonds de Soutien</h3>
+        </div>
+        <p class="text-xs text-amber-800">
+          Dédié à la Présidence et aux anciens Présidents &amp; Vice-Présidents • Chorale Salve Regina
+        </p>
+      </div>
+
+      <!-- Bilan Chiffré Synthétique -->
+      <div class="grid grid-cols-3 gap-2 my-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
+        <div>
+          <span class="text-[10px] text-amber-800 uppercase font-semibold">Total Cotisé</span>
+          <div class="text-sm font-black text-amber-950 mt-0.5">
+            {{ (bilan?.totalCollecteFondsSoutien || 0) | number }} F
+          </div>
+        </div>
+        <div>
+          <span class="text-[10px] text-rose-800 uppercase font-semibold">Total Retiré</span>
+          <div class="text-sm font-black text-rose-700 mt-0.5">
+            - {{ (bilan?.totalDecaisseFondsSoutien || 0) | number }} F
+          </div>
+        </div>
+        <div>
+          <span class="text-[10px] text-emerald-800 uppercase font-bold">Solde Restant</span>
+          <div class="text-sm font-black text-emerald-900 mt-0.5">
+            {{ (bilan?.soldeFondsSoutien || 0) | number }} F
+          </div>
+        </div>
+      </div>
+
+      <!-- Listes scrollables -->
+      <div class="flex-1 overflow-y-auto pr-1 flex flex-col gap-3 my-2">
+        <!-- Contributions -->
+        <div class="flex flex-col gap-1.5">
+          <span class="font-bold text-on-surface flex items-center gap-1 text-[11px]">
+            <span class="material-symbols-outlined text-[15px] text-emerald-700">arrow_downward</span>
+            Contributions reçues ({{ versementsFondsSoutien.length }})
+          </span>
+          <div *ngIf="versementsFondsSoutien.length === 0" class="text-on-surface-variant text-[11px] italic p-2 bg-surface-container-low rounded-lg">
+            Aucune contribution enregistrée.
+          </div>
+          <div *ngFor="let vf of versementsFondsSoutien" class="p-2 rounded-lg bg-surface-container-low flex justify-between items-center text-[11px]">
+            <div>
+              <span class="font-bold text-on-surface">{{ vf.nomDonateur }}</span>
+              <span class="text-on-surface-variant"> ({{ vf.pupitreLibelle || vf.pupitre }})</span>
+              <span class="text-outline text-[10px] block">{{ vf.dateCreation | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <span class="font-bold text-emerald-800">+ {{ vf.montant | number }} F</span>
+          </div>
+        </div>
+
+        <!-- Décaissements -->
+        <div class="flex flex-col gap-1.5 pt-2 border-t border-outline-variant/20">
+          <span class="font-bold text-on-surface flex items-center gap-1 text-[11px]">
+            <span class="material-symbols-outlined text-[15px] text-rose-700">arrow_upward</span>
+            Dépenses effectuées ({{ decaissementsFondsSoutien.length }})
+          </span>
+          <div *ngIf="decaissementsFondsSoutien.length === 0" class="text-on-surface-variant text-[11px] italic p-2 bg-surface-container-low rounded-lg">
+            Aucun décaissement enregistré sur ce fonds.
+          </div>
+          <div *ngFor="let df of decaissementsFondsSoutien" class="p-2 rounded-lg bg-surface-container-low flex justify-between items-center text-[11px]">
+            <div>
+              <span class="font-bold text-on-surface">{{ df.motif }}</span>
+              <span *ngIf="df.beneficiaire" class="text-on-surface-variant"> (Bénéficiaire: {{ df.beneficiaire }})</span>
+              <span class="text-outline text-[10px] block">{{ df.dateCreation | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <span class="font-bold text-rose-700">- {{ df.montant | number }} F</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions : Génération Excel exclusivement (suppression du PDF) -->
+      <div class="flex justify-between items-center pt-3 mt-2 border-t border-amber-200">
+        <span class="text-[10px] text-outline">Date d'édition : {{ dateActuelle | date:'dd/MM/yyyy' }}</span>
+        <button
+          type="button"
+          [disabled]="enExportExcel"
+          (click)="exporterExcelFonds()"
+          class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer disabled:opacity-50">
+          <span *ngIf="enExportExcel" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          <span class="material-symbols-outlined text-[16px]">table_view</span>
+          <span>Exporter le rapport en Excel (.xlsx)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL : AJOUTER UNE TRÉSORIÈRE (ADMINISTRATEUR)                     -->
+  <!-- =================================================================== -->
+  <div *ngIf="afficherModalAjoutCompte" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-5 shadow-xl border border-outline-variant/30 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between pb-2 border-b border-outline-variant/20">
+        <h3 class="font-serif-sacred text-base font-bold text-on-surface flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-amber-700 text-[20px]">person_add</span>
+          Ajouter une nouvelle trésorière
+        </h3>
+        <button
+          type="button"
+          (click)="afficherModalAjoutCompte = false"
+          class="text-outline hover:text-on-surface">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <!-- Nom & Prénom(s) -->
+        <div class="flex flex-col gap-1">
+          <label class="text-[11px] font-semibold text-on-surface">Nom &amp; Prénom(s) *</label>
+          <input
+            type="text"
+            [(ngModel)]="nouveauCompteNom"
+            placeholder="Ex: Mme Kouassi Marie"
+            class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs font-semibold text-on-surface border border-outline-variant/40 focus:border-amber-700 focus:outline-none">
+        </div>
+
+        <!-- Identifiant de connexion -->
+        <div class="flex flex-col gap-1">
+          <label class="text-[11px] font-semibold text-on-surface">Identifiant de connexion *</label>
+          <input
+            type="text"
+            [(ngModel)]="nouveauCompteIdentifiant"
+            placeholder="Ex: marie.kouassi ou 0701020304"
+            class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs font-semibold text-on-surface border border-outline-variant/40 focus:border-amber-700 focus:outline-none">
+        </div>
+
+        <!-- Téléphone -->
+        <div class="flex flex-col gap-1">
+          <label class="text-[11px] font-semibold text-on-surface">Numéro de téléphone</label>
+          <input
+            type="tel"
+            [(ngModel)]="nouveauCompteTelephone"
+            placeholder="Ex: 07 01 02 03 04"
+            class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs font-medium text-on-surface border border-outline-variant/40 focus:border-amber-700 focus:outline-none">
+        </div>
+
+        <!-- Mot de passe initial -->
+        <div class="flex flex-col gap-1">
+          <label class="text-[11px] font-semibold text-on-surface">Mot de passe initial *</label>
+          <input
+            type="text"
+            [(ngModel)]="nouveauCompteMotDePasse"
+            placeholder="Ex: Salve@2026"
+            class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs font-semibold text-on-surface border border-outline-variant/40 focus:border-amber-700 focus:outline-none">
+        </div>
+      </div>
+
+      <div *ngIf="erreurAjoutCompte" class="p-2.5 rounded-xl bg-rose-50 text-rose-800 text-xs font-semibold flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[16px] text-rose-600">error</span>
+        <span>{{ erreurAjoutCompte }}</span>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-outline-variant/30">
+        <button
+          type="button"
+          (click)="afficherModalAjoutCompte = false"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold text-on-surface-variant hover:bg-surface-container cursor-pointer">
+          Annuler
+        </button>
+        <button
+          type="button"
+          [disabled]="chargementAjoutCompte"
+          (click)="creerCompteAdmin()"
+          class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shadow-md flex items-center gap-1.5 disabled:opacity-50 cursor-pointer">
+          <span *ngIf="chargementAjoutCompte" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          <span>Créer le compte</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL : RÉINITIALISER LE MOT DE PASSE                               -->
+  <!-- =================================================================== -->
+  <div *ngIf="afficherModalReinitMdp" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-sm w-full p-5 shadow-xl border border-outline-variant/30 flex flex-col gap-3.5">
+      <div class="flex items-center justify-between pb-2 border-b border-outline-variant/20">
+        <h3 class="font-serif-sacred text-base font-bold text-on-surface flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-amber-700 text-[20px]">key</span>
+          Nouveau mot de passe
+        </h3>
+        <button
+          type="button"
+          (click)="afficherModalReinitMdp = false"
+          class="text-outline hover:text-on-surface">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <p class="text-xs text-on-surface-variant">
+        Définir un nouveau mot de passe pour <b>{{ compteSelectionneReinit?.nom }}</b> ({{ compteSelectionneReinit?.identifiant }}) :
+      </p>
+
+      <div class="flex flex-col gap-1">
+        <input
+          type="text"
+          [(ngModel)]="nouveauMdpReinit"
+          placeholder="Nouveau mot de passe..."
+          class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs font-semibold text-on-surface border border-outline-variant/40 focus:border-amber-700 focus:outline-none">
+      </div>
+
+      <div *ngIf="erreurReinitMdp" class="p-2.5 rounded-xl bg-rose-50 text-rose-800 text-xs font-semibold">
+        {{ erreurReinitMdp }}
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-outline-variant/30">
+        <button
+          type="button"
+          (click)="afficherModalReinitMdp = false"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold text-on-surface-variant hover:bg-surface-container cursor-pointer">
+          Annuler
+        </button>
+        <button
+          type="button"
+          [disabled]="chargementReinitMdp"
+          (click)="validerReinitialiserMdp()"
+          class="px-4 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shadow-xs disabled:opacity-50 cursor-pointer">
+          <span>Sauvegarder</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REÇU MODAL POUR AFFICHAGE DÉTAILLÉ -->
+  <app-receipt-modal
+    *ngIf="recuSelectionne"
+    [versement]="recuSelectionne"
+    (fermer)="recuSelectionne = null">
+  </app-receipt-modal>
+
+</div>

@@ -1,6 +1,6 @@
 {
   "configVersion": 1,
-  "timestamp": 1791615777275,
+  "timestamp": 1795872816694,
   "index": "/index.html",
   "assetGroups": [
     {
@@ -13,10 +13,10 @@
       "urls": [
         "/favicon.ico",
         "/index.html",
-        "/main-OHFBRZO7.js",
+        "/main-RTVSW4OU.js",
         "/manifest.webmanifest",
         "/polyfills-5CFQRCPP.js",
-        "/styles-HVG57IC6.css"
+        "/styles-QKTBWUX4.css"
       ],
       "patterns": []
     },
@@ -37,6 +37,7 @@
         "/icons/icon-512x512.png",
         "/icons/icon-72x72.png",
         "/icons/icon-96x96.png",
+        "/images/chorale-salve-regina-celebration.jpg",
         "/images/chorale-salve-regina.jpg",
         "/images/qrcode-salve-regina.png"
       ],
@@ -55,13 +56,14 @@
     "/icons/icon-512x512.png": "4d1409d624a9349931d56fd2f4a92241db77c374",
     "/icons/icon-72x72.png": "e8f05cf4d72e08655684dc39bebb48c71193997a",
     "/icons/icon-96x96.png": "bffc391b43f291c471c6b2763cc178df581262de",
-    "/images/chorale-salve-regina.jpg": "b62fbfa66c3fc0ebf3da9e41c7c446c44e92f97c",
+    "/images/chorale-salve-regina-celebration.jpg": "21e2b6e86b242c9d504a02d7334e6aaae04e0a8f",
+    "/images/chorale-salve-regina.jpg": "42beb8acfd14e9029b549690138baef43db06bdb",
     "/images/qrcode-salve-regina.png": "5305d639eb5cf7f8d8b69ed837d536b49222b1bc",
-    "/index.html": "af6fe03f85a08b1daa98bcbd0818e436f6b873e2",
-    "/main-OHFBRZO7.js": "a016a63b3a0c282f04bd58cd038110b7ebf76146",
+    "/index.html": "7e6c16862cca969682e47f207b0230e003abad82",
+    "/main-RTVSW4OU.js": "cb6f8c78a64da9983c950f3ee35b36cd92a45873",
     "/manifest.webmanifest": "a958aa587504f371040c8884552796ddda623875",
     "/polyfills-5CFQRCPP.js": "f2241e9a25858f895ce299d15f6f22e849e2fd72",
-    "/styles-HVG57IC6.css": "e2ff3b70706fb243a60ed7ce37e6f37a005ba92e"
+    "/styles-QKTBWUX4.css": "675ac0a3ece3aa87c10248e4da7ba2608364d578"
   },
   "navigationUrls": [
     {

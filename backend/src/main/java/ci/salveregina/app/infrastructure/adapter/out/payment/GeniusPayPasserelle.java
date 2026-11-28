@@ -117,6 +117,9 @@ public class GeniusPayPasserelle implements PasserellePaiementPort {
 
             bodyMap.put("success_url", cleanBaseUrl + "/accueil?ref=" + versement.getReference());
             bodyMap.put("error_url", cleanBaseUrl + "/accueil?ref=" + versement.getReference());
+            bodyMap.put("webhook_url", cleanBaseUrl + "/api/versements/webhook");
+            bodyMap.put("callback_url", cleanBaseUrl + "/api/versements/webhook");
+            bodyMap.put("notify_url", cleanBaseUrl + "/api/versements/webhook");
 
             Map<String, Object> metadata = new HashMap<>();
             metadata.put("reference_versement", versement.getReference());

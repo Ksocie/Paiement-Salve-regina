@@ -8,6 +8,7 @@ public enum Pupitre {
     ALTO("Alto"),
     TENOR("Ténor"),
     BASSE("Basse"),
+    MAESTRO("Maestro"),
     BIENFAITEUR("Ami / Bienfaiteur"),
     AUTRE("Autre");
 
@@ -33,6 +34,7 @@ public enum Pupitre {
         if (val.contains("ALTO")) return ALTO;
         if (val.contains("TENOR") || val.contains("TÉNOR")) return TENOR;
         if (val.contains("BASSE")) return BASSE;
+        if (val.contains("MAESTRO") || val.contains("CHEF")) return MAESTRO;
         if (val.contains("BIENFAITEUR") || val.contains("AMI")) return BIENFAITEUR;
         return AUTRE;
     }

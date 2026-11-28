@@ -84,6 +84,14 @@ public class DataSourceConfig {
         }
         config.setDriverClassName(driverClassName);
 
+        // Optimisations Neon Cloud Free Tier : permet au compute Neon de s'éteindre (auto-suspend)
+        // en période d'inactivité afin de ne pas consommer les heures gratuites du quota.
+        config.setMinimumIdle(0);
+        config.setMaximumPoolSize(5);
+        config.setIdleTimeout(60000); // 1 minute d'inactivité -> fermeture des connexions
+        config.setMaxLifetime(300000); // 5 minutes max par connexion
+        config.setConnectionTimeout(30000); // 30s timeout pour le wake-up Neon
+
         return new HikariDataSource(config);
     }
 }
