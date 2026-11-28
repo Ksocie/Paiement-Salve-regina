@@ -1,6 +1,5 @@
 package ci.salveregina.app;
 
-import org.apache.poi.sl.usermodel.PaintStyle;
 import org.apache.poi.xslf.usermodel.*;
 import org.junit.jupiter.api.Test;
 
@@ -10,318 +9,299 @@ import java.io.FileOutputStream;
 
 public class GenerateurPowerPointGuide {
 
-    // Couleurs de la charte graphique
-    private static final Color COLOR_NAVY = new Color(30, 58, 138);       // #1E3A8A Bleu nuit
-    private static final Color COLOR_GOLD = new Color(217, 119, 6);       // #D97706 Or noble
-    private static final Color COLOR_DARK = new Color(31, 41, 55);        // #1F2937 Texte sombre
+    // Couleurs de la charte graphique fonctionnelle
+    private static final Color COLOR_NAVY = new Color(26, 54, 93);        // #1A365D Bleu Marial profond
+    private static final Color COLOR_GOLD = new Color(214, 158, 46);      // #D69E2E Or noble sacré
+    private static final Color COLOR_DARK = new Color(30, 41, 59);        // #1E293B Texte sombre
     private static final Color COLOR_MUTED = new Color(100, 116, 139);    // #64748B Gris neutre
     private static final Color COLOR_BG_LIGHT = new Color(248, 250, 252); // #F8FAFC Fond clair
     private static final Color COLOR_WHITE = Color.WHITE;
     private static final Color COLOR_CARD_BG = Color.WHITE;
-    private static final Color COLOR_EMERALD = new Color(16, 185, 129);   // Vert validation
+    private static final Color COLOR_EMERALD = new Color(16, 185, 129);   // #10B981 Vert validation
+    private static final Color COLOR_ROSE = new Color(225, 29, 72);       // #E11D48 Rose dépense
 
     @Test
     public void genererPresentationGuideUtilisateur() throws Exception {
         try (XMLSlideShow ppt = new XMLSlideShow()) {
-            // Format écran large 16:9 (960 x 540 pt)
+            // Format écran large 16:9 moderne (960 x 540 pt)
             ppt.setPageSize(new Dimension(960, 540));
 
-            // -----------------------------------------------------------------
-            // SLIDE 1 : COUVERTURE & ACCUEIL
-            // -----------------------------------------------------------------
+            // =================================================================
+            // SLIDE 1 : COUVERTURE & VISION FONCTIONNELLE
+            // =================================================================
             XSLFSlide slide1 = ppt.createSlide();
             dessinerFond(slide1, COLOR_NAVY);
 
-            // Devise
             XSLFTextBox boxDevise = slide1.createTextBox();
-            boxDevise.setAnchor(new Rectangle(60, 50, 840, 30));
-            creerParagraphe(boxDevise, "« QUI BENE CANTAT, BIS ORAT » • PAROISSE SAINT-JEAN ABIDJAN", COLOR_GOLD, 12, true, false);
+            boxDevise.setAnchor(new Rectangle(60, 45, 840, 25));
+            creerParagraphe(boxDevise, "« QUI BENE CANTAT, BIS ORAT » • SAINT AUGUSTIN", COLOR_GOLD, 11, true, false);
 
-            // Titre Principal
             XSLFTextBox boxTitre = slide1.createTextBox();
-            boxTitre.setAnchor(new Rectangle(60, 110, 840, 120));
-            creerParagraphe(boxTitre, "GUIDE UTILISATEUR & DE FORMATION", COLOR_WHITE, 34, true, false);
-            creerParagraphe(boxTitre, "Plateforme Digitale de Gestion des Cotisations, Dons & Trésorerie PWA", COLOR_GOLD, 18, true, false);
+            boxTitre.setAnchor(new Rectangle(60, 95, 840, 140));
+            creerParagraphe(boxTitre, "GESTION FINANCIÈRE DIGITALE & TRANSPARENTE", COLOR_WHITE, 32, true, false);
+            creerParagraphe(boxTitre, "Guide Pratique & Fonctionnel de l'Application Salve Regina", COLOR_GOLD, 18, true, false);
+            creerParagraphe(boxTitre, "Paroisse Saint-Jean • Célébration du Grand Jubilé des 20 Ans de Grâce (2006 - 2026)", new Color(203, 213, 225), 12, false, false);
 
-            // Encadré Jubilé
-            XSLFTextBox boxJubile = slide1.createTextBox();
-            boxJubile.setAnchor(new Rectangle(60, 270, 840, 110));
-            boxJubile.setFillColor(new Color(254, 243, 199)); // Ambre pastel
-            creerParagraphe(boxJubile, "CÉLÉBRATION DU GRAND JUBILÉ — 20 ANS DE GRÂCE (2006 - 2026)", COLOR_GOLD, 14, true, false);
-            creerParagraphe(boxJubile, "Une solution moderne, fluide et sécurisée intégrant Mobile Money (Wave, Orange, MTN, Moov),\nreçus officiels instantanés, traçabilité des décaissements et exports comptables Excel.", COLOR_DARK, 11, false, false);
+            // Encadré de synthèse fonctionnelle
+            XSLFTextBox boxResume = slide1.createTextBox();
+            boxResume.setAnchor(new Rectangle(60, 275, 840, 110));
+            boxResume.setFillColor(new Color(254, 243, 199)); // Ambre pastel
+            creerParagraphe(boxResume, "OBJECTIF PASTORAL : UNE GESTION DIGNE, SEREINE ET TRANSPARENTE", new Color(180, 83, 9), 13, true, false);
+            creerParagraphe(boxResume, "• Simplifier les cotisations et offrandes des choristes et fidèles grâce au Mobile Money (Wave, Orange, MTN, Moov).\n" +
+                    "• Supprimer définitivement la lourdeur des carnets de reçus papier et le risque d'oubli.\n" +
+                    "• Offrir à la Trésorière un suivi instantané de la caisse, des dépenses justifiées et des exports Excel en un clic.", COLOR_DARK, 11, false, false);
 
-            // Pied de page
             XSLFTextBox boxPied1 = slide1.createTextBox();
-            boxPied1.setAnchor(new Rectangle(60, 440, 840, 50));
-            creerParagraphe(boxPied1, "Destiné aux Donateurs, Choristes, Trésorières et Administrateurs • Version Officielle 2.0 (Novembre 2026)", new Color(203, 213, 225), 10, false, false);
+            boxPied1.setAnchor(new Rectangle(60, 455, 840, 40));
+            creerParagraphe(boxPied1, "Document officiel destiné au Conseil Paroissial, au Comité Directeur, aux Trésorières, Choristes et Donateurs • Version 2026", new Color(203, 213, 225), 10, false, false);
 
 
-            // -----------------------------------------------------------------
-            // SLIDE 2 : LES PROFILS & RÔLES UTILISATEURS
-            // -----------------------------------------------------------------
+            // =================================================================
+            // SLIDE 2 : POURQUOI CETTE APPLICATION ? LES BÉNÉFICES CONCRETS
+            // =================================================================
             XSLFSlide slide2 = ppt.createSlide();
-            dessinerEnTete(slide2, "1. LES ACTEURS & LEURS DROITS D'ACCÈS", "Une séparation claire et sécurisée des responsabilités");
+            dessinerEnTete(slide2, "1. POURQUOI CETTE APPLICATION ? LES BÉNÉFICES CONCRETS", "Une réponse moderne aux défis de la gestion financière paroissiale");
 
-            dessinerCarte(slide2, 60, 120, 260, 340, "Fidèles & Donateurs", "Accès Public Libre",
-                    "• Accès immédiat via QR Code ou lien\n" +
-                    "• Dons libres ou dirigés par rubrique\n" +
-                    "• Paiement Mobile Money instantané\n" +
-                    "• Reçu officiel numérique téléchargeable\n" +
-                    "• Aucun compte requis");
+            dessinerCarte(slide2, 60, 120, 260, 340, "Les Défis d'Hier", "Gestion Manuelle",
+                    "• Carnets de reçus papier égarés ou abîmés.\n\n" +
+                    "• Longues files d'attente pendant les répétitions pour régler sa cotisation.\n\n" +
+                    "• Risques liés au maniement de sommes importantes en espèces.\n\n" +
+                    "• Calculs fastidieux en fin de mois pour établir les bilans.");
 
-            dessinerCarte(slide2, 350, 120, 260, 340, "Choristes & Pupitres", "Membres Actifs",
-                    "• Sélection du pupitre (Soprano, Alto, Ténor, Basse)\n" +
-                    "• Règlement des cotisations statutaires\n" +
-                    "• Contribution au Fonds de soutien social\n" +
-                    "• Historique des reçus personnels\n" +
-                    "• Suivi de la collecte du Jubilé 20 Ans");
+            dessinerCarte(slide2, 350, 120, 260, 340, "Les Solutions d'Aujourd'hui", "Paiement Mobile Money",
+                    "• Versement en 3 clics via Wave, Orange, MTN ou Moov depuis son téléphone.\n\n" +
+                    "• Reçu numérique immédiat avec QR Code infalsifiable.\n\n" +
+                    "• Pointage automatique et instantané des cotisations par pupitre.\n\n" +
+                    "• Possibilité de verser à tout moment, même à distance.");
 
-            dessinerCarte(slide2, 640, 120, 260, 340, "Trésorerie & Admin", "Espace Protégé (Connexion)",
-                    "• Accès par Identifiant et Mot de passe\n" +
-                    "• Chiffrement BCrypt & Jeton JWT\n" +
-                    "• Trésorière : Soldes, Décaissements, Excel\n" +
-                    "• Admin : Création et gestion des comptes\n" +
-                    "• Traçabilité 100% auditable");
+            dessinerCarte(slide2, 640, 120, 260, 340, "La Sérénité Fraternelle", "Confiance & Transparence",
+                    "• Traçabilité absolue : chaque franc collecté est enregistré à la seconde près.\n\n" +
+                    "• Aucune contestation possible sur les versements effectués.\n\n" +
+                    "• Rapports financiers prêts pour le Curé et l'Assemblée Générale.\n\n" +
+                    "• Plus de temps consacré à la louange et au chant liturgique !");
 
 
-            // -----------------------------------------------------------------
-            // SLIDE 3 : COMMENT FAIRE UN VERSEMENT (DONATEURS & CHORISTES)
-            // -----------------------------------------------------------------
+            // =================================================================
+            // SLIDE 3 : LE PARCOURS DONATEUR & FIDÈLE
+            // =================================================================
             XSLFSlide slide3 = ppt.createSlide();
-            dessinerEnTete(slide3, "2. COMMENT EFFECTUER UN VERSEMENT EN LIGNE", "Un parcours ultra-rapide en 3 étapes simples sans téléchargement d'application");
+            dessinerEnTete(slide3, "2. LE PARCOURS DONATEUR & BIENFAITEUR", "Faire une offrande ou soutenir un projet paroissial en toute simplicité");
 
-            dessinerCarte(slide3, 60, 120, 260, 340, "Étape 1 : Accès & Formulaire", "QR Code ou Lien",
-                    "1. Scanner le QR Code présent sur les fiches ou à l'église (ou ouvrir l'URL)\n\n" +
-                    "2. Saisir votre Nom & Prénoms\n\n" +
-                    "3. Indiquer votre numéro de téléphone\n\n" +
-                    "4. Choisir votre Pupitre ou 'Ami / Bienfaiteur'");
+            dessinerCarte(slide3, 60, 120, 260, 340, "Étape 1 : Accès Immédiat", "Sans inscription",
+                    "• Aucun mot de passe ni compte à créer pour le donateur.\n\n" +
+                    "• Scanner le QR Code affiché sur les dépliants ou les affiches à l'église.\n\n" +
+                    "• Ou cliquer sur le lien partagé sur WhatsApp ou sur le site de la chorale.\n\n" +
+                    "• La page s'ouvre instantanément sur n'importe quel smartphone.");
 
-            dessinerCarte(slide3, 350, 120, 260, 340, "Étape 2 : Motif & Montant", "Clarté de l'affectation",
-                    "1. Choisir la rubrique :\n" +
-                    "   • Cotisation mensuelle\n" +
-                    "   • Fonds de soutien fraternel\n" +
-                    "   • Concert des 20 Ans de Grâce\n" +
-                    "   • Don libre ou Action sociale\n\n" +
-                    "2. Sélectionner un montant rapide ou saisir un montant libre (ex: 2 000 FCFA)");
+            dessinerCarte(slide3, 350, 120, 260, 340, "Étape 2 : Choix du Don", "Affectation Claire",
+                    "• Indiquer son Nom & Prénoms et son contact téléphonique.\n\n" +
+                    "• Sélectionner la rubrique concernée :\n" +
+                    "   - Don libre ou Offrande de messe\n" +
+                    "   - Concert du Grand Jubilé des 20 Ans\n" +
+                    "   - Projet Nouvel Uniforme de la chorale\n\n" +
+                    "• Saisir le montant souhaité (ex: 2 000, 5 000, 20 000 F).");
 
-            dessinerCarte(slide3, 640, 120, 260, 340, "Étape 3 : Paiement Mobile", "100% Sécurisé",
-                    "1. Cliquer sur 'Valider le versement'\n\n" +
-                    "2. Valider sur l'application Wave ou taper votre code secret Mobile Money (Orange, MTN, Moov)\n\n" +
-                    "3. Dès validation, la page se met à jour automatiquement avec votre Reçu Officiel");
+            dessinerCarte(slide3, 640, 120, 260, 340, "Étape 3 : Paiement Sécurisé", "Validation Instantanée",
+                    "• Choisir son opérateur habituel : Wave, Orange Money, MTN ou Moov.\n\n" +
+                    "• Confirmer la transaction sur son application mobile.\n\n" +
+                    "• L'argent est transféré sur le compte officiel de la chorale.\n\n" +
+                    "• La page affiche aussitôt votre Reçu Numérique Officiel.");
 
 
-            // -----------------------------------------------------------------
-            // SLIDE 4 : LE REÇU NUMÉRIQUE OFFICIEL
-            // -----------------------------------------------------------------
+            // =================================================================
+            // SLIDE 4 : LE PARCOURS CHORISTE & GESTION DES PUPITRES
+            // =================================================================
             XSLFSlide slide4 = ppt.createSlide();
-            dessinerEnTete(slide4, "3. LE REÇU NUMÉRIQUE OFFICIEL SCELLÉ", "Une preuve de paiement infalsifiable avec référence unique");
+            dessinerEnTete(slide4, "3. LE PARCOURS CHORISTE & LA VIE DU PUPITRE", "Un suivi personnalisé et bienveillant des engagements statutaires");
 
-            dessinerCarte(slide4, 60, 120, 400, 340, "Caractéristiques du Reçu", "Transparence & Rigueur",
-                    "• Numéro de Référence Unique horodaté (ex: SR-202611-0042)\n" +
-                    "• Nom du donateur et pupitre rattaché\n" +
-                    "• Libellé précis de la rubrique ou de l'événement\n" +
-                    "• Montant exact réglé en Francs CFA\n" +
-                    "• Badge vert 'VALIDÉ' certifié par le serveur\n" +
-                    "• Devise officielle et sceau de la Paroisse");
+            dessinerCarte(slide4, 60, 120, 400, 340, "Identification par Pupitre", "Soprano • Alto • Ténor • Basse",
+                    "1. Rôle du pupitre :\n" +
+                    "   Chaque membre sélectionne sa voix lors du versement.\n\n" +
+                    "2. Clarté des engagements :\n" +
+                    "   Le système distingue automatiquement les cotisations mensuelles ordinaires, les contributions pour uniformes et les événements musicaux.\n\n" +
+                    "3. Rapprochement avec le chef de pupitre :\n" +
+                    "   Le chef de pupitre peut suivre l'état global de participation de sa section pour encourager la fraternité sans stigmatisation.");
 
-            dessinerCarte(slide4, 500, 120, 400, 340, "Actions Disponibles", "Immédiat & Partageable",
-                    "1. Partage direct WhatsApp :\n" +
-                    "   Envoyez votre confirmation en un clic à la trésorière ou au chef de pupitre.\n\n" +
-                    "2. Impression / Téléchargement PDF :\n" +
-                    "   Conservez une copie numérique ou papier pour votre comptabilité personnelle.\n\n" +
-                    "3. Contrôle instantané :\n" +
-                    "   Le don est immédiatement crédité dans les totaux publics et les soldes du bureau.");
+            dessinerCarte(slide4, 500, 120, 400, 340, "Le Reçu Numérique du Choriste", "Téléchargeable & Partageable",
+                    "1. Preuve irréfutable :\n" +
+                    "   Chaque reçu porte un numéro unique (ex: SR-2026-1048) avec la date, l'heure exacte et le motif rattaché.\n\n" +
+                    "2. Partage WhatsApp en 1 Clic :\n" +
+                    "   Le choriste peut envoyer directement son reçu à sa trésorière de pupitre en un clic.\n\n" +
+                    "3. Fini les doublons :\n" +
+                    "   Les contestations du type « J'avais déjà donné le mois passé » disparaissent grâce à l'historique précis.");
 
 
-            // -----------------------------------------------------------------
-            // SLIDE 5 : CONNEXION SÉCURISÉE (ESPACE BUREAU & TRÉSORERIE)
-            // -----------------------------------------------------------------
+            // =================================================================
+            // SLIDE 5 : LE FONDS DE SOUTIEN (PRÉSIDENCE & ANCIENS)
+            // =================================================================
             XSLFSlide slide5 = ppt.createSlide();
-            dessinerEnTete(slide5, "4. CONNEXION SÉCURISÉE AU BACK-OFFICE", "Authentification protégée par Spring Security, BCrypt & JWT");
+            dessinerEnTete(slide5, "4. LE FONDS DE SOUTIEN (PRÉSIDENCE & ANCIENS)", "Une ligne dédiée exclusivement à la solidarité et à l'entraide fraternelle");
 
-            dessinerCarte(slide5, 60, 120, 400, 340, "Procédure de Connexion", "Accès réservé",
-                    "1. Rendez-vous sur la page /connexion (lien en bas de page d'accueil)\n\n" +
-                    "2. Saisir votre Identifiant personnalisé (ex: 'admin' ou votre identifiant de trésorière)\n\n" +
-                    "3. Saisir votre Mot de passe sécurisé\n\n" +
-                    "4. Cliquer sur 'Se connecter'\n\n" +
-                    "Un jeton chiffré JWT est généré, vous donnant accès à votre espace selon votre rôle.");
+            dessinerCarte(slide5, 60, 120, 400, 340, "Vocation Pastorale du Fonds", "Solidarité Liturgique",
+                    "• Initié pour rassembler la Présidence, les anciens Présidents, Vice-Présidents et bienfaiteurs majeurs.\n\n" +
+                    "• Assurer une caisse d'entraide réactive face aux événements de la vie :\n" +
+                    "   - Secours maladie ou hospitalisation d'un membre\n" +
+                    "   - Célébrations heureuses (mariages, baptêmes, naissances)\n" +
+                    "   - Soutien aux familles en cas de deuil.\n\n" +
+                    "• Règle d'or : Ce fonds ne finance JAMAIS les dépenses courantes de la chorale.");
 
-            dessinerCarte(slide5, 500, 120, 400, 340, "Sécurité & Confidentialité", "Normes d'entreprise",
-                    "• Mots de passe hachés avec salage fort (BCrypt)\n" +
-                    "• Session JWT sans cookie vulnérable\n" +
-                    "• Déconnexion sécurisée disponible à tout moment via le bouton en haut à droite\n" +
-                    "• Ségrégation étanche : seuls les comptes autorisés peuvent voir les soldes et opérer les décaissements.");
+            dessinerCarte(slide5, 500, 120, 400, 340, "Gestion Étanche & Transparente", "Séparation Absolue des Comptes",
+                    "• Suivi séparé dans l'application :\n" +
+                    "   La carte 'Fonds de Soutien' affiche en permanence le montant total collecté, le total des aides accordées et le solde net disponible.\n\n" +
+                    "• Export Excel dédié :\n" +
+                    "   D'un simple clic sur 'Exporter en Excel', la Trésorière obtient le bilan nominatif des donateurs et des soutiens octroyés.\n\n" +
+                    "• Clarté devant les donateurs : Chaque franc versé pour la solidarité va à 100% à la solidarité.");
 
 
-            // -----------------------------------------------------------------
-            // SLIDE 6 : ESPACE TRÉSORERIE — CONSULTATION DES SOLDES
-            // -----------------------------------------------------------------
+            // =================================================================
+            // SLIDE 6 : LE QUOTIDIEN DE LA TRÉSORIÈRE AUX RÉPÉTITIONS
+            // =================================================================
             XSLFSlide slide6 = ppt.createSlide();
-            dessinerEnTete(slide6, "5. TABLEAU DE BORD DES SOLDES FINANCIERS", "Deux soldes étanches pour une gestion rigoureuse");
+            dessinerEnTete(slide6, "5. LE TRAVAIL DE LA TRÉSORIÈRE AUX RÉPÉTITIONS", "Fluidité, rapidité et arrêt des interruptions pendant les répétitions");
 
-            dessinerCarte(slide6, 60, 120, 400, 340, "Solde Général de la Chorale", "Fonctionnement & Projets",
-                    "Comprend :\n" +
-                    "• Les cotisations ordinaires des membres\n" +
-                    "• Les dons libres lors des messes et concerts\n" +
-                    "• Les collectes pour uniformes et partitions\n\n" +
-                    "Indicateurs affichés en temps réel :\n" +
-                    "• Total des fonds collectés\n" +
-                    "• Total des décaissements effectués\n" +
-                    "• Solde net disponible en caisse");
+            dessinerCarte(slide6, 60, 120, 400, 340, "Pendant la Répétition du Samedi", "Pointage en Temps Réel",
+                    "• Dès qu'un choriste effectue son paiement Wave ou Orange Money depuis sa place, la transaction apparaît immédiatement à l'écran de la trésorière avec le badge 'Validé'.\n\n" +
+                    "• Plus besoin d'attendre la pause ou de faire la queue pour régler sa cotisation.\n\n" +
+                    "• La trésorière peut se concentrer sur son rôle de chantre au lieu de manipuler de l'argent et des bouts de papier.");
 
-            dessinerCarte(slide6, 500, 120, 400, 340, "Fonds de Soutien Fraternel", "Entraide & Social",
-                    "Comprend exclusivement :\n" +
-                    "• Les contributions d'entraide fraternelle\n" +
-                    "• Les dons dédiés aux secours santé ou événements familiaux des choristes\n\n" +
-                    "Indicateurs affichés en temps réel :\n" +
-                    "• Total collecté pour le Fonds de Soutien\n" +
-                    "• Total des aides décaissées\n" +
-                    "• Solde disponible immédiatement mobilisable");
+            dessinerCarte(slide6, 500, 120, 400, 340, "Pour les Règlements en Espèces", "Saisie Simplifiée en 1 Clic",
+                    "• Pour les personnes qui ne disposent pas de Mobile Money ou préfèrent le liquide :\n\n" +
+                    "• La trésorière clique sur 'Nouveau Versement', sélectionne le choriste, indique la somme reçue et valide.\n\n" +
+                    "• Le montant est immédiatement crédité dans la comptabilité officielle.\n\n" +
+                    "• Résultat : aucun écart possible entre les espèces en boîte et le journal officiel !");
 
 
-            // -----------------------------------------------------------------
-            // SLIDE 7 : ENREGISTRER UN DÉCAISSEMENT
-            // -----------------------------------------------------------------
+            // =================================================================
+            // SLIDE 7 : GESTION DES DÉCAISSEMENTS & SORTIES DE CAISSE
+            // =================================================================
             XSLFSlide slide7 = ppt.createSlide();
-            dessinerEnTete(slide7, "6. ENREGISTRER UN DÉCAISSEMENT DE FONDS", "Possibilité de décaisser sur le Solde Général OU le Fonds de Soutien");
+            dessinerEnTete(slide7, "6. GESTION DES DÉPENSES & SORTIES DE CAISSE", "Une maîtrise stricte et documentée de chaque franc décaissé");
 
-            dessinerCarte(slide7, 60, 120, 400, 340, "Formulaire de Décaissement", "Traçabilité obligatoire",
-                    "1. Cliquer sur le bouton '+ Effectuer un décaissement'\n\n" +
-                    "2. Sélectionner le type de compte :\n" +
-                    "   • Solde Général (dépenses chorale)\n" +
-                    "   • Fonds de Soutien (aide sociale)\n\n" +
-                    "3. Saisir le Montant en FCFA\n\n" +
-                    "4. Indiquer le Nom du Bénéficiaire\n\n" +
-                    "5. Préciser le Motif précis (ex: 'Achat partitions Jubilé')\n\n" +
-                    "6. Renseigner l'Auteur de l'opération");
+            dessinerCarte(slide7, 60, 120, 400, 340, "Procédure d'Enregistrement", "Responsabilité & Justification",
+                    "1. Choix du compte source :\n" +
+                    "   La trésorière précise si la dépense est issue de la Caisse Générale ou du Fonds de Soutien.\n\n" +
+                    "2. Saisie des informations clés :\n" +
+                    "   - Montant exact décaissé\n" +
+                    "   - Motif précis (ex: Achat de partitions, location sono, collation)\n" +
+                    "   - Nom du bénéficiaire ou du fournisseur\n" +
+                    "   - Référence de la facturette ou du ticket.\n\n" +
+                    "3. Traçabilité : Le nom de la trésorière ayant enregistré la sortie est automatiquement consigné.");
 
-            dessinerCarte(slide7, 500, 120, 400, 340, "Impact Comptable Immédiat", "Sécurité contre les découverts",
-                    "• Le système vérifie que le solde est suffisant (interdiction formelle de solde négatif).\n\n" +
-                    "• Le solde net disponible est recalculé instantanément.\n\n" +
-                    "• L'opération est archivée avec date, heure et auteur.\n\n" +
-                    "• L'opération apparaît directement dans le rapport Excel officiel téléchargeable.");
+            dessinerCarte(slide7, 500, 120, 400, 340, "Impact Immédiat sur les Soldes", "Sécurité Anti-Découvert",
+                    "• Le solde de la caisse est instantanément débité à la validation.\n\n" +
+                    "• Visualisation immédiate des fonds réellement disponibles.\n\n" +
+                    "• Fin des mauvaises surprises en fin de trimestre : chaque achat est connu, consigné et vérifiable.\n\n" +
+                    "• Historique complet consultable à tout moment avec recherche par date, motif ou bénéficiaire.");
 
 
-            // -----------------------------------------------------------------
-            // SLIDE 8 : RECHERCHE DANS L'HISTORIQUE & FILTRES
-            // -----------------------------------------------------------------
+            // =================================================================
+            // SLIDE 8 : LES EXPORTS EXCEL EN 1 CLIC POUR LE BUREAU ET LA PAROISSE
+            // =================================================================
             XSLFSlide slide8 = ppt.createSlide();
-            dessinerEnTete(slide8, "7. HISTORIQUE DES TRANSACTIONS & RECHERCHE", "Recherche multicritère instantanée avec listes déroulantes stylisées");
+            dessinerEnTete(slide8, "7. LES RAPPORTS FINANCIERS & EXPORTS EXCEL", "Des documents officiels prêts pour le Père Curé et le Conseil Paroissial");
 
-            dessinerCarte(slide8, 60, 120, 400, 340, "Filtres Disponibles", "Recherche ergonomique",
-                    "• Barre de recherche textuelle :\n" +
-                    "  Tapez un nom, un prénom ou une référence pour trouver un versement en 1 seconde.\n\n" +
-                    "• Filtre par Pupitre :\n" +
-                    "  Soprano, Alto, Ténor, Basse, Maestro, Ami / Bienfaiteur.\n\n" +
-                    "• Filtre par Rubrique / Événement :\n" +
-                    "  Cotisations, Concert 20 Ans, Don Libre, Action sociale, etc.");
+            dessinerCarte(slide8, 60, 120, 400, 340, "Export Caisse Générale (.xlsx)", "Comptabilité Complète",
+                    "• Téléchargement instantané en 1 clic au format standard Excel.\n\n" +
+                    "• Contenu du rapport :\n" +
+                    "   - Tableau de synthèse des recettes, dépenses et soldes nets\n" +
+                    "   - Journal exhaustif des versements par donateur, pupitre et mode de paiement\n" +
+                    "   - Journal exhaustif des dépenses avec motifs et justificatifs.\n\n" +
+                    "• Prêt à être imprimé ou transmis directement par e-mail.");
 
-            dessinerCarte(slide8, 500, 120, 400, 340, "Détails & Actions par Versement", "Contrôle & Réémission",
-                    "Pour chaque versement affiché :\n" +
-                    "• Statut 'VALIDÉ' ou 'EN ATTENTE'\n" +
-                    "• Date et heure précises\n" +
-                    "• Réseau Mobile Money utilisé\n" +
-                    "• Bouton 'Voir Reçu' : permet à la trésorière d'afficher et réimprimer ou repartager le reçu officiel à tout moment.");
+            dessinerCarte(slide8, 500, 120, 400, 340, "Export Fonds de Soutien (.xlsx)", "Dédié à la Présidence",
+                    "• Téléchargement dédié depuis la carte ou le bas de page.\n\n" +
+                    "• Contenu du rapport :\n" +
+                    "   - Total cotisé, total décaissé et solde disponible du Fonds\n" +
+                    "   - Liste nominative des donateurs avec numéros de téléphone et montants\n" +
+                    "   - Liste des actions de soutien menées avec bénéficiaires.\n\n" +
+                    "• Idéal pour rendre compte aux anciens Présidents et Bienfaiteurs lors des assemblées.");
 
 
-            // -----------------------------------------------------------------
-            // SLIDE 9 : GESTION DES ACTIONS & ÉVÉNEMENTS
-            // -----------------------------------------------------------------
+            // =================================================================
+            // SLIDE 9 : SÉCURITÉ & SÉPARATION DES RÔLES
+            // =================================================================
             XSLFSlide slide9 = ppt.createSlide();
-            dessinerEnTete(slide9, "8. GESTION DYNAMIQUE DES RUBRIQUES & ÉVÉNEMENTS", "Créez et personnalisez les rubriques proposées aux donateurs");
+            dessinerEnTete(slide9, "8. GOUVERNANCE & SÉPARATION DES RÔLES", "Une protection adaptée pour garantir la discrétion et la sérénité");
 
-            dessinerCarte(slide9, 60, 120, 400, 340, "Création d'une Nouvelle Entrée", "Sans toucher au code",
-                    "1. Ouvrir l'onglet 'Actions & Événements'\n\n" +
-                    "2. Sélectionner le Type :\n" +
-                    "   • Action Sociale\n" +
-                    "   • Action Caritative\n" +
-                    "   • Événement (ex: Sortie détente, Concert)\n\n" +
-                    "3. Saisir le Titre * (ex: 'Répétition Générale Jubilé')\n\n" +
-                    "4. Définir un montant cible et un commentaire explicatif");
+            dessinerCarte(slide9, 60, 120, 400, 340, "Rôle Trésorerie", "Gestion Financière Quotidienne",
+                    "• Accès sécurisé par identifiant et mot de passe personnel.\n\n" +
+                    "• Droits d'action :\n" +
+                    "   - Visualiser les soldes consolidés en direct\n" +
+                    "   - Enregistrer les encaissements reçus en espèces\n" +
+                    "   - Saisir les décaissements et justificatifs\n" +
+                    "   - Télécharger les exports Excel officiels.\n\n" +
+                    "• Ne peut pas modifier ou supprimer les comptes d'autres trésorières.");
 
-            dessinerCarte(slide9, 500, 120, 400, 340, "Affichage Dynamique", "Impact immédiat sur l'accueil",
-                    "• Dès qu'une rubrique est activée, elle apparaît automatiquement dans la liste déroulante des fidèles sur la page d'accueil.\n\n" +
-                    "• Les commentaires saisis s'affichent sous forme de descriptif guidant le fidèle.\n\n" +
-                    "• Possibilité d'activer ou désactiver une rubrique en 1 clic selon la période liturgique.");
+            dessinerCarte(slide9, 500, 120, 400, 340, "Rôle Administrateur (Bureau)", "Supervision & Sécurité",
+                    "• Accès réservé au Responsable Informatique et au Président.\n\n" +
+                    "• Droits d'action :\n" +
+                    "   - Créer de nouveaux comptes de trésorières lors des renouvellements de mandat\n" +
+                    "   - Réinitialiser un mot de passe en cas d'oubli d'une trésorière\n" +
+                    "   - Désactiver temporairement un accès en cas de congé ou départ\n\n" +
+                    "• Assure la pérennité de l'outil à chaque renouvellement de bureau paroissial.");
 
 
-            // -----------------------------------------------------------------
-            // SLIDE 10 : GÉNÉRATION DES RAPPORTS EXCEL (APACHE POI)
-            // -----------------------------------------------------------------
+            // =================================================================
+            // SLIDE 10 : LA CLÔTURE DE CAISSE PÉRIODIQUE
+            // =================================================================
             XSLFSlide slide10 = ppt.createSlide();
-            dessinerEnTete(slide10, "9. EXPORTATION DES RAPPORTS COMPTABLES EXCEL", "Fichiers .xlsx multi-feuilles pour le Curé et l'Assemblée Générale");
+            dessinerEnTete(slide10, "9. LA CLÔTURE PÉRIODIQUE DES COMPTES", "Un rapprochement simple et irréfutable pour une paix durable");
 
-            dessinerCarte(slide10, 60, 120, 400, 340, "Rapport Global de Trésorerie", "3 Feuilles Complètes",
-                    "1. Feuille 1 — Bilan & Soldes :\n" +
-                    "   Synthèse des recettes, total des dépenses et solde net de caisse.\n\n" +
-                    "2. Feuille 2 — Versements Réalisés :\n" +
-                    "   Tableau de tous les versements avec nom, pupitre, rubrique, montant, opérateur et référence.\n\n" +
-                    "3. Feuille 3 — Décaissements :\n" +
-                    "   Journal exhaustif des sorties de fonds avec motif et bénéficiaire.");
+            dessinerCarte(slide10, 60, 120, 400, 340, "Principe du Rapprochement", "Concordance Parfaite",
+                    "1. Total théorique :\n" +
+                    "   L'application calcule en temps réel : (Total des recettes) - (Total des sorties).\n\n" +
+                    "2. Comptage physique :\n" +
+                    "   La trésorière fait l'inventaire des espèces en boîte et vérifie le solde affiché sur le compte Wave Pro et le relevé bancaire.\n\n" +
+                    "3. Rapprochement instantané :\n" +
+                    "   Les deux montants doivent concorder au centime près. Tout écart est immédiatement identifié et régularisé.");
 
-            dessinerCarte(slide10, 500, 120, 400, 340, "Rapport Fonds de Soutien Fraternel", "Feuille Dédiée d'Entraide",
-                    "• Synthèse spécifique des contributions sociales\n" +
-                    "• Liste des aides fraternelles décaissées\n" +
-                    "• Solde social auditable en conformité avec les règles paroissiales\n\n" +
-                    "Téléchargement instantané en 1 clic au format standard Microsoft Excel (.xlsx).");
+            dessinerCarte(slide10, 500, 120, 400, 340, "Le Procès-Verbal de Caisse", "Confiance avec la Paroisse",
+                    "• En fin de trimestre ou avant les assemblées générales, le rapport officiel est cosigné par la Trésorière et le Président.\n\n" +
+                    "• Présentation claire et sereine devant le Père Curé :\n" +
+                    "   Les comptes de la chorale sont clairs, transparents et audités.\n\n" +
+                    "• Climat spirituel préservé : La chorale rayonne dans la louange sans suspicion ni tracas financier.");
 
 
-            // -----------------------------------------------------------------
-            // SLIDE 11 : ESPACE ADMINISTRATEUR (GESTION DES COMPTES)
-            // -----------------------------------------------------------------
+            // =================================================================
+            // SLIDE 11 : GUIDE D'INSTALLATION SUR SMARTPHONE (PWA)
+            // =================================================================
             XSLFSlide slide11 = ppt.createSlide();
-            dessinerEnTete(slide11, "10. ESPACE ADMINISTRATEUR : GESTION DES COMPTES", "Réservé exclusivement au profil ROLE_ADMIN (admin / Admin@2026)");
+            dessinerEnTete(slide11, "10. INSTALLATION FACILE SUR SMARTPHONE (PWA)", "Une application légère sans passer par l'App Store ou le Play Store");
 
-            dessinerCarte(slide11, 60, 120, 400, 340, "Visibilité Stricte Admin", "Sécurité garantie",
-                    "• L'onglet 'Comptes Trésorières' apparaît UNIQUEMENT pour l'administrateur.\n" +
-                    "• Les trésorières ordinaires voient l'onglet 'Soldes & Trésorerie' et ne peuvent pas accéder à ce menu.\n" +
-                    "• Guard Angular 'adminGuard' bloquant tout accès direct par URL.\n" +
-                    "• Endpoints /api/admin/** protégés par hasRole('ADMIN') côté serveur.");
+            dessinerCarte(slide11, 60, 120, 400, 340, "Sur Android (Chrome)", "En 2 Clics",
+                    "1. Ouvrir le lien officiel dans Google Chrome.\n\n" +
+                    "2. Cliquer sur les 3 petits points verticaux en haut à droite du navigateur.\n\n" +
+                    "3. Sélectionner 'Ajouter à l'écran d'accueil' ou 'Installer l'application'.\n\n" +
+                    "4. L'icône de la Chorale Salve Regina apparaît sur votre écran de téléphone comme une vraie application !");
 
-            dessinerCarte(slide11, 500, 120, 400, 340, "Fonctionnalités Administrateur", "Gestion autonome des accès",
-                    "1. Créer une nouvelle Trésorière :\n" +
-                    "   Identifiant, nom, téléphone et mot de passe provisoire.\n\n" +
-                    "2. Réinitialiser un mot de passe :\n" +
-                    "   En cas d'oubli d'une trésorière, redéfinition en 1 clic sans toucher à la base de données.\n\n" +
-                    "3. Suspendre ou Réactiver un compte :\n" +
-                    "   Bouton d'activation immédiate.");
+            dessinerCarte(slide11, 500, 120, 400, 340, "Sur iPhone (Safari)", "En 2 Clics",
+                    "1. Ouvrir le lien officiel dans le navigateur Safari.\n\n" +
+                    "2. Cliquer sur le bouton de partage au bas de l'écran (carré avec une flèche vers le haut).\n\n" +
+                    "3. Faire défiler et choisir 'Sur l'écran d'accueil'.\n\n" +
+                    "4. L'icône est créée instantanément, accessible d'un simple toucher de doigt lors de chaque répétition !");
 
 
-            // -----------------------------------------------------------------
-            // SLIDE 12 : GUIDE PRATIQUE LE DIMANCHE & AUX RÉPÉTITIONS
-            // -----------------------------------------------------------------
+            // =================================================================
+            // SLIDE 12 : CONCLUSION & COORDONNÉES
+            // =================================================================
             XSLFSlide slide12 = ppt.createSlide();
-            dessinerEnTete(slide12, "11. GUIDE DE DÉPLOIEMENT LE DIMANCHE & AUX RÉPÉTITIONS", "Les bonnes pratiques pour maximiser l'adoption des fidèles");
+            dessinerFond(slide12, COLOR_NAVY);
 
-            dessinerCarte(slide12, 60, 120, 400, 340, "Pendant les Messes & Concerts", "Présence visible",
-                    "• Disposer des supports QR Code plastifiés sur les présentoirs et au dos des livrets de messe.\n\n" +
-                    "• Faire une brève annonce liturgique autorisée par le célébrant à la fin de la célébration.\n\n" +
-                    "• Disposer 2 jeunes choristes munis de leur smartphone aux sorties pour accompagner les fidèles aînés lors du premier scan.");
+            XSLFTextBox boxFin = slide12.createTextBox();
+            boxFin.setAnchor(new Rectangle(60, 60, 840, 420));
+            creerParagraphe(boxFin, "CHORALE SALVE REGINA • PAROISSE SAINT-JEAN", COLOR_GOLD, 24, true, false);
+            creerParagraphe(boxFin, "« Chanter, c'est prier deux fois — Gérer avec rigueur, c'est servir dans l'Amour »", new Color(203, 213, 225), 14, false, true);
 
-            dessinerCarte(slide12, 500, 120, 400, 340, "Pendant les Répétitions", "Rôle des Chefs de Pupitre",
-                    "• Les chefs de pupitre ouvrent la page en début de répétition.\n\n" +
-                    "• Les choristes règlent leur cotisation directement via Wave en quelques secondes.\n\n" +
-                    "• Le pointage se fait en temps réel sur l'écran de la trésorière sans interruption du chant.");
+            creerParagraphe(boxFin, "\nRésumé des Liens & Ressources :", COLOR_WHITE, 16, true, false);
+            creerParagraphe(boxFin, "• Page d'accueil & Versements en ligne : https://salve-regina-pwa.onrender.com/accueil", COLOR_WHITE, 12, false, false);
+            creerParagraphe(boxFin, "• Espace Sécurisé de Trésorerie : https://salve-regina-pwa.onrender.com/connexion", COLOR_WHITE, 12, false, false);
+            creerParagraphe(boxFin, "• Formats d'exports supportés : Excel (.xlsx) et Reçus numériques officiels", COLOR_WHITE, 12, false, false);
+            creerParagraphe(boxFin, "• Moyens de paiement intégrés : Wave, Orange Money, MTN Mobile Money, Moov Money, Espèces", COLOR_WHITE, 12, false, false);
+            creerParagraphe(boxFin, "• Support & Assistance Fraternelle : Équipe de Gestion Salve Regina", COLOR_GOLD, 12, true, false);
 
+            creerParagraphe(boxFin, "\nJubilé des 20 Ans de Grâce (2006 - 2026) • Que Dieu bénisse notre ministère liturgique !", new Color(254, 243, 199), 13, true, false);
 
-            // -----------------------------------------------------------------
-            // SLIDE 13 : CONCLUSION & CONTACTS
-            // -----------------------------------------------------------------
-            XSLFSlide slide13 = ppt.createSlide();
-            dessinerFond(slide13, COLOR_NAVY);
-
-            XSLFTextBox boxFin = slide13.createTextBox();
-            boxFin.setAnchor(new Rectangle(60, 80, 840, 380));
-            creerParagraphe(boxFin, "CHORALE SALVE REGINA — 20 ANS DE GRÂCE", COLOR_GOLD, 24, true, false);
-            creerParagraphe(boxFin, "« Une gestion sainte et transparente au service de la gloire de Dieu »", new Color(203, 213, 225), 14, false, true);
-
-            creerParagraphe(boxFin, "\nInformations & Liens Utiles :", COLOR_WHITE, 16, true, false);
-            creerParagraphe(boxFin, "• Application PWA en ligne : https://salve-regina-pwa.onrender.com/accueil", COLOR_WHITE, 12, false, false);
-            creerParagraphe(boxFin, "• Espace Sécurisé de Connexion : https://salve-regina-pwa.onrender.com/connexion", COLOR_WHITE, 12, false, false);
-            creerParagraphe(boxFin, "• Support Technique & Maintenance : Bureau & Équipe Projet Salve Regina", COLOR_WHITE, 12, false, false);
-            creerParagraphe(boxFin, "• Paroisse Saint-Jean • Archidiocèse d'Abidjan, Côte d'Ivoire", COLOR_GOLD, 12, true, false);
-
-            // Enregistrement des fichiers
+            // Écriture du fichier PPTX
             File dossierDocs = new File("c:\\francois\\miracleapp\\salve-regina-pwa\\docs");
             if (!dossierDocs.exists()) dossierDocs.mkdirs();
 
@@ -330,15 +310,24 @@ public class GenerateurPowerPointGuide {
                 ppt.write(fos);
             }
 
+            File outDocFonctionnel = new File(dossierDocs, "GUIDE_FONCTIONNEL_SALVE_REGINA.pptx");
+            try (FileOutputStream fos = new FileOutputStream(outDocFonctionnel)) {
+                ppt.write(fos);
+            }
+
             File dossierArtifact = new File("C:\\Users\\franc\\.gemini\\antigravity\\brain\\930556be-c0df-4d5d-a9fc-b9f0b1535740");
             if (dossierArtifact.exists()) {
-                File outArt = new File(dossierArtifact, "GUIDE_UTILISATEUR_SALVE_REGINA.pptx");
+                File outArt = new File(dossierArtifact, "GUIDE_FONCTIONNEL_SALVE_REGINA.pptx");
                 try (FileOutputStream fos = new FileOutputStream(outArt)) {
+                    ppt.write(fos);
+                }
+                File outArt2 = new File(dossierArtifact, "GUIDE_UTILISATEUR_SALVE_REGINA.pptx");
+                try (FileOutputStream fos = new FileOutputStream(outArt2)) {
                     ppt.write(fos);
                 }
             }
 
-            System.out.println("SUCCES_GENERATION_PPTX: " + outDoc.getAbsolutePath());
+            System.out.println("SUCCES_GENERATION_PPTX_FONCTIONNEL: " + outDocFonctionnel.getAbsolutePath());
         }
     }
 
@@ -355,7 +344,6 @@ public class GenerateurPowerPointGuide {
     }
 
     private void dessinerEnTete(XSLFSlide slide, String titre, String sousTitre) {
-        // Fond général clair
         dessinerFond(slide, COLOR_BG_LIGHT);
 
         // Bandeau haut bleu nuit
@@ -380,14 +368,13 @@ public class GenerateurPowerPointGuide {
     }
 
     private void dessinerCarte(XSLFSlide slide, int x, int y, int w, int h, String titre, String badge, String texte) {
-        // Fond carte blanche avec ombre simulée
         XSLFAutoShape carte = slide.createAutoShape();
         carte.setShapeType(org.apache.poi.sl.usermodel.ShapeType.ROUND_RECT);
         carte.setAnchor(new Rectangle(x, y, w, h));
         carte.setFillColor(COLOR_CARD_BG);
         carte.setLineColor(new Color(226, 232, 240));
 
-        // Barre accent couleur haute
+        // Barre d'accentuation haute
         XSLFAutoShape barre = slide.createAutoShape();
         barre.setShapeType(org.apache.poi.sl.usermodel.ShapeType.RECT);
         barre.setAnchor(new Rectangle(x, y, w, 6));
