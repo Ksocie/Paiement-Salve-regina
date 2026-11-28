@@ -238,19 +238,15 @@ export class VersementService {
   // =========================================================================
 
   telechargerExportGlobal(): Observable<Blob> {
-    const token = this.obtenirToken() || '';
-    const headers = new HttpHeaders({ 'X-Tresorerie-Token': token });
     return this.http.get(`${this.apiUrl}/tresorerie/export-excel`, {
-      headers,
+      headers: this.getAuthHeaders(),
       responseType: 'blob'
     });
   }
 
   telechargerExportFonds(): Observable<Blob> {
-    const token = this.obtenirToken() || '';
-    const headers = new HttpHeaders({ 'X-Tresorerie-Token': token });
     return this.http.get(`${this.apiUrl}/tresorerie/export-fonds-excel`, {
-      headers,
+      headers: this.getAuthHeaders(),
       responseType: 'blob'
     });
   }

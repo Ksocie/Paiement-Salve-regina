@@ -55,8 +55,6 @@ export class TresorerieComponent implements OnInit {
   chargementDecaissement = false;
   erreurDecaissement = '';
 
-  // Reporting Fonds de soutien
-  afficherReportingFonds = false;
   readonly dateActuelle = new Date();
   recuSelectionne: Versement | null = null;
 

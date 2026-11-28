@@ -267,7 +267,7 @@ public class ExportExcelService {
             cSub1.setCellStyle(titleStyle);
 
             Row rCHead = sheet.createRow(rowIdx++);
-            String[] colsC = {"Date", "Donateur", "Pupitre", "Montant (FCFA)", "Opérateur"};
+            String[] colsC = {"Date", "Référence", "Donateur", "Téléphone", "Pupitre", "Montant (FCFA)", "Opérateur"};
             for (int i = 0; i < colsC.length; i++) {
                 Cell c = rCHead.createCell(i);
                 c.setCellValue(colsC[i]);
@@ -280,16 +280,22 @@ public class ExportExcelService {
                     r.createCell(0).setCellValue(v.dateCreation() != null ? DATE_FORMATTER.format(v.dateCreation()) : "");
                     r.getCell(0).setCellStyle(dateStyle);
 
-                    r.createCell(1).setCellValue(v.nomDonateur() != null ? v.nomDonateur() : "");
-                    r.getCell(1).setCellStyle(textStyle);
+                    r.createCell(1).setCellValue(v.reference() != null ? v.reference() : "");
+                    r.getCell(1).setCellStyle(dateStyle);
 
-                    r.createCell(2).setCellValue(v.pupitreLibelle() != null ? v.pupitreLibelle() : (v.pupitre() != null ? v.pupitre() : ""));
+                    r.createCell(2).setCellValue(v.nomDonateur() != null ? v.nomDonateur() : "");
                     r.getCell(2).setCellStyle(textStyle);
 
-                    creerCelluleNombre(r, 3, v.montant() != null ? v.montant() : BigDecimal.ZERO, numberStyle);
+                    r.createCell(3).setCellValue(v.telephone() != null ? v.telephone() : "");
+                    r.getCell(3).setCellStyle(dateStyle);
 
-                    r.createCell(4).setCellValue(v.operateur() != null ? v.operateur() : "");
-                    r.getCell(4).setCellStyle(dateStyle);
+                    r.createCell(4).setCellValue(v.pupitreLibelle() != null ? v.pupitreLibelle() : (v.pupitre() != null ? v.pupitre() : ""));
+                    r.getCell(4).setCellStyle(textStyle);
+
+                    creerCelluleNombre(r, 5, v.montant() != null ? v.montant() : BigDecimal.ZERO, numberStyle);
+
+                    r.createCell(6).setCellValue(v.operateur() != null ? v.operateur() : "");
+                    r.getCell(6).setCellStyle(dateStyle);
                 }
             }
 
@@ -302,7 +308,7 @@ public class ExportExcelService {
             cSub2.setCellStyle(titleStyle);
 
             Row rRHead = sheet.createRow(rowIdx++);
-            String[] colsR = {"Date", "Motif / Justificatif", "Montant (FCFA)", "Bénéficiaire", "Auteur"};
+            String[] colsR = {"Date", "Réf. Dépense", "Motif / Justificatif", "Montant (FCFA)", "Bénéficiaire", "Auteur"};
             for (int i = 0; i < colsR.length; i++) {
                 Cell c = rRHead.createCell(i);
                 c.setCellValue(colsR[i]);
@@ -315,20 +321,23 @@ public class ExportExcelService {
                     r.createCell(0).setCellValue(d.dateCreation() != null ? DATE_FORMATTER.format(d.dateCreation()) : "");
                     r.getCell(0).setCellStyle(dateStyle);
 
-                    r.createCell(1).setCellValue(d.motif() != null ? d.motif() : "");
-                    r.getCell(1).setCellStyle(textStyle);
+                    r.createCell(1).setCellValue(d.reference() != null ? d.reference() : "");
+                    r.getCell(1).setCellStyle(dateStyle);
 
-                    creerCelluleNombre(r, 2, d.montant() != null ? d.montant() : BigDecimal.ZERO, numberStyle);
+                    r.createCell(2).setCellValue(d.motif() != null ? d.motif() : "");
+                    r.getCell(2).setCellStyle(textStyle);
 
-                    r.createCell(3).setCellValue(d.beneficiaire() != null ? d.beneficiaire() : "");
-                    r.getCell(3).setCellStyle(textStyle);
+                    creerCelluleNombre(r, 3, d.montant() != null ? d.montant() : BigDecimal.ZERO, numberStyle);
 
-                    r.createCell(4).setCellValue(d.auteur() != null ? d.auteur() : "");
+                    r.createCell(4).setCellValue(d.beneficiaire() != null ? d.beneficiaire() : "");
                     r.getCell(4).setCellStyle(textStyle);
+
+                    r.createCell(5).setCellValue(d.auteur() != null ? d.auteur() : "");
+                    r.getCell(5).setCellStyle(textStyle);
                 }
             }
 
-            for (int i = 0; i < 5; i++) {
+            for (int i = 0; i < 7; i++) {
                 sheet.autoSizeColumn(i);
                 sheet.setColumnWidth(i, Math.max(sheet.getColumnWidth(i), 4800));
             }

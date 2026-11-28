@@ -151,14 +151,25 @@
             </div>
           </div>
 
-          <!-- Bouton direct de décaissement sur le fonds de soutien -->
-          <button
-            type="button"
-            (click)="ouvrirModalDecaissement('FONDS_SOUTIEN')"
-            class="w-full mt-1 py-2 px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition-all cursor-pointer">
-            <span class="material-symbols-outlined text-[16px]">remove_circle</span>
-            <span>Décaisser sur le Fonds de Soutien</span>
-          </button>
+          <!-- Boutons directs : décaissement et export excel du fonds de soutien -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
+            <button
+              type="button"
+              (click)="ouvrirModalDecaissement('FONDS_SOUTIEN')"
+              class="w-full py-2 px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition-all cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">remove_circle</span>
+              <span>Décaisser sur le Fonds</span>
+            </button>
+            <button
+              type="button"
+              [disabled]="enExportExcel"
+              (click)="exporterExcelFonds()"
+              class="w-full py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50">
+              <span *ngIf="enExportExcel" class="w-3.5 h-3.5 border-2 border-amber-950 border-t-transparent rounded-full animate-spin"></span>
+              <span class="material-symbols-outlined text-[16px]">table_view</span>
+              <span>Exporter en Excel</span>
+            </button>
+          </div>
         </div>
 
       </div>
@@ -178,15 +189,17 @@
             class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer disabled:opacity-50">
             <span *ngIf="enExportExcel" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
             <span class="material-symbols-outlined text-[16px]">table_view</span>
-            <span>Exporter en Excel (.xlsx)</span>
+            <span>Export Caisse Générale (.xlsx)</span>
           </button>
 
           <button
             type="button"
-            (click)="afficherReportingFonds = true"
-            class="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer">
-            <span class="material-symbols-outlined text-[16px]">summarize</span>
-            <span>Rapport Fonds de Soutien</span>
+            [disabled]="enExportExcel"
+            (click)="exporterExcelFonds()"
+            class="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer disabled:opacity-50">
+            <span *ngIf="enExportExcel" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+            <span class="material-symbols-outlined text-[16px]">table_view</span>
+            <span>Exporter Fonds de Soutien (.xlsx)</span>
           </button>
         </div>
       </div>
@@ -669,106 +682,7 @@
     </div>
   </div>
 
-  <!-- =================================================================== -->
-  <!-- MODAL : REPORTING OFFICIEL DU FONDS DE SOUTIEN (EXCEL .XLSX)        -->
-  <!-- =================================================================== -->
-  <div *ngIf="afficherReportingFonds" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-md animate-fadeIn">
-    <div class="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-amber-300 flex flex-col max-h-[90vh] overflow-hidden relative">
-      <button
-        type="button"
-        (click)="afficherReportingFonds = false"
-        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant cursor-pointer">
-        <span class="material-symbols-outlined text-[18px]">close</span>
-      </button>
 
-      <div class="flex flex-col gap-1 pb-3 border-b border-amber-200">
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-[24px] text-amber-700">handshake</span>
-          <h3 class="font-serif-sacred text-xl font-bold text-amber-950">Reporting du Fonds de Soutien</h3>
-        </div>
-        <p class="text-xs text-amber-800">
-          Dédié à la Présidence et aux anciens Présidents &amp; Vice-Présidents • Chorale Salve Regina
-        </p>
-      </div>
-
-      <!-- Bilan Chiffré Synthétique -->
-      <div class="grid grid-cols-3 gap-2 my-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
-        <div>
-          <span class="text-[10px] text-amber-800 uppercase font-semibold">Total Cotisé</span>
-          <div class="text-sm font-black text-amber-950 mt-0.5">
-            {{ (bilan?.totalCollecteFondsSoutien || 0) | number }} F
-          </div>
-        </div>
-        <div>
-          <span class="text-[10px] text-rose-800 uppercase font-semibold">Total Retiré</span>
-          <div class="text-sm font-black text-rose-700 mt-0.5">
-            - {{ (bilan?.totalDecaisseFondsSoutien || 0) | number }} F
-          </div>
-        </div>
-        <div>
-          <span class="text-[10px] text-emerald-800 uppercase font-bold">Solde Restant</span>
-          <div class="text-sm font-black text-emerald-900 mt-0.5">
-            {{ (bilan?.soldeFondsSoutien || 0) | number }} F
-          </div>
-        </div>
-      </div>
-
-      <!-- Listes scrollables -->
-      <div class="flex-1 overflow-y-auto pr-1 flex flex-col gap-3 my-2">
-        <!-- Contributions -->
-        <div class="flex flex-col gap-1.5">
-          <span class="font-bold text-on-surface flex items-center gap-1 text-[11px]">
-            <span class="material-symbols-outlined text-[15px] text-emerald-700">arrow_downward</span>
-            Contributions reçues ({{ versementsFondsSoutien.length }})
-          </span>
-          <div *ngIf="versementsFondsSoutien.length === 0" class="text-on-surface-variant text-[11px] italic p-2 bg-surface-container-low rounded-lg">
-            Aucune contribution enregistrée.
-          </div>
-          <div *ngFor="let vf of versementsFondsSoutien" class="p-2 rounded-lg bg-surface-container-low flex justify-between items-center text-[11px]">
-            <div>
-              <span class="font-bold text-on-surface">{{ vf.nomDonateur }}</span>
-              <span class="text-on-surface-variant"> ({{ vf.pupitreLibelle || vf.pupitre }})</span>
-              <span class="text-outline text-[10px] block">{{ vf.dateCreation | date:'dd/MM/yyyy HH:mm' }}</span>
-            </div>
-            <span class="font-bold text-emerald-800">+ {{ vf.montant | number }} F</span>
-          </div>
-        </div>
-
-        <!-- Décaissements -->
-        <div class="flex flex-col gap-1.5 pt-2 border-t border-outline-variant/20">
-          <span class="font-bold text-on-surface flex items-center gap-1 text-[11px]">
-            <span class="material-symbols-outlined text-[15px] text-rose-700">arrow_upward</span>
-            Dépenses effectuées ({{ decaissementsFondsSoutien.length }})
-          </span>
-          <div *ngIf="decaissementsFondsSoutien.length === 0" class="text-on-surface-variant text-[11px] italic p-2 bg-surface-container-low rounded-lg">
-            Aucun décaissement enregistré sur ce fonds.
-          </div>
-          <div *ngFor="let df of decaissementsFondsSoutien" class="p-2 rounded-lg bg-surface-container-low flex justify-between items-center text-[11px]">
-            <div>
-              <span class="font-bold text-on-surface">{{ df.motif }}</span>
-              <span *ngIf="df.beneficiaire" class="text-on-surface-variant"> (Bénéficiaire: {{ df.beneficiaire }})</span>
-              <span class="text-outline text-[10px] block">{{ df.dateCreation | date:'dd/MM/yyyy HH:mm' }}</span>
-            </div>
-            <span class="font-bold text-rose-700">- {{ df.montant | number }} F</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Actions : Génération Excel exclusivement (suppression du PDF) -->
-      <div class="flex justify-between items-center pt-3 mt-2 border-t border-amber-200">
-        <span class="text-[10px] text-outline">Date d'édition : {{ dateActuelle | date:'dd/MM/yyyy' }}</span>
-        <button
-          type="button"
-          [disabled]="enExportExcel"
-          (click)="exporterExcelFonds()"
-          class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer disabled:opacity-50">
-          <span *ngIf="enExportExcel" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-          <span class="material-symbols-outlined text-[16px]">table_view</span>
-          <span>Exporter le rapport en Excel (.xlsx)</span>
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- =================================================================== -->
   <!-- MODAL : AJOUTER UNE TRÉSORIÈRE (ADMINISTRATEUR)                     -->

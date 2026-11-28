@@ -246,8 +246,12 @@ public class VersementController {
         }
 
         var bilan = decaissementService.calculerBilan();
-        var contributions = consulterUseCase.listerVersements(null, MotifVersement.FONDS_SOUTIEN, StatutVersement.VALIDE, null, null, null)
-                .stream().map(VersementDto::depuisDomaine).toList();
+        var tousValides = consulterUseCase.listerVersements(null, null, StatutVersement.VALIDE, null, null, null);
+        var contributions = tousValides.stream()
+                .filter(v -> v.getMotif() == MotifVersement.FONDS_SOUTIEN
+                        || (v.getCampagne() != null && v.getCampagne().toLowerCase().contains("soutien")))
+                .map(VersementDto::depuisDomaine)
+                .toList();
         var retraits = decaissementService.listerDecaissements("FONDS_SOUTIEN");
 
         byte[] fichierExcel = exportExcelService.genererExportFondsSoutien(bilan, contributions, retraits);

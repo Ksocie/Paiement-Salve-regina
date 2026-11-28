@@ -71,7 +71,8 @@ public class DecaissementService {
         for (var v : tousVersementsValides) {
             BigDecimal m = v.getMontant() != null ? v.getMontant() : BigDecimal.ZERO;
             totalCollecteGeneral = totalCollecteGeneral.add(m);
-            if (v.getMotif() == MotifVersement.FONDS_SOUTIEN) {
+            if (v.getMotif() == MotifVersement.FONDS_SOUTIEN
+                    || (v.getCampagne() != null && v.getCampagne().toLowerCase().contains("soutien"))) {
                 totalCollecteFondsSoutien = totalCollecteFondsSoutien.add(m);
             }
         }
