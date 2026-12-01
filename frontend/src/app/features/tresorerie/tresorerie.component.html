@@ -16,15 +16,6 @@
 
     <!-- Statut connecté / Déconnexion -->
     <div class="flex items-center gap-2">
-      <button
-        type="button"
-        (click)="translationService.toggleLang()"
-        class="px-2.5 py-1.5 rounded-xl text-xs font-bold text-on-surface bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 flex items-center gap-1 transition-all active:scale-95 cursor-pointer"
-        [title]="'HEADER.LANG_SWITCH_LABEL' | t">
-        <span class="material-symbols-outlined text-[15px] text-primary">translate</span>
-        <span>{{ translationService.lang() === 'fr' ? 'EN' : 'FR' }}</span>
-      </button>
-
       <div class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border"
            [ngClass]="estAdmin ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-emerald-50 text-emerald-900 border-emerald-200'">
         <span class="material-symbols-outlined text-[14px]" [ngClass]="estAdmin ? 'text-amber-700' : 'text-emerald-600'">
