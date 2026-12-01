@@ -315,10 +315,14 @@ export class VersementService {
         console.warn('Erreur récupération bilan trésorerie:', err);
         return of({
           totalCollecteGeneral: 0,
+          totalFraisDepotGeneral: 0,
           totalDecaisseGeneral: 0,
+          totalFraisRetraitGeneral: 0,
           soldeGeneral: 0,
           totalCollecteFondsSoutien: 0,
+          totalFraisDepotFondsSoutien: 0,
           totalDecaisseFondsSoutien: 0,
+          totalFraisRetraitFondsSoutien: 0,
           soldeFondsSoutien: 0
         });
       })

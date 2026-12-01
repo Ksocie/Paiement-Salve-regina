@@ -30,10 +30,14 @@ export interface CreerDecaissementDto {
 
 export interface BilanTresorerie {
   totalCollecteGeneral: number;
+  totalFraisDepotGeneral?: number;
   totalDecaisseGeneral: number;
+  totalFraisRetraitGeneral?: number;
   soldeGeneral: number;
   totalCollecteFondsSoutien: number;
+  totalFraisDepotFondsSoutien?: number;
   totalDecaisseFondsSoutien: number;
+  totalFraisRetraitFondsSoutien?: number;
   soldeFondsSoutien: number;
 }
 

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.Year;
@@ -61,34 +62,72 @@ public class DecaissementService {
         decaissementRepo.deleteById(id);
     }
 
+    private static final BigDecimal TAUX_FRAIS_DEPOT = new BigDecimal("0.025"); // 1,5% + 1%
+    private static final BigDecimal FRAIS_FIXE_DEPOT = new BigDecimal("100");
+    private static final BigDecimal TAUX_FRAIS_RETRAIT = new BigDecimal("0.01"); // 1%
+
+    public BigDecimal calculerFraisDepot(BigDecimal montant) {
+        if (montant == null || montant.compareTo(BigDecimal.ZERO) <= 0) {
+            return BigDecimal.ZERO;
+        }
+        BigDecimal frais = montant.multiply(TAUX_FRAIS_DEPOT)
+                .add(FRAIS_FIXE_DEPOT)
+                .setScale(2, RoundingMode.HALF_UP);
+        return frais.min(montant);
+    }
+
+    public BigDecimal calculerFraisRetrait(BigDecimal montant) {
+        if (montant == null || montant.compareTo(BigDecimal.ZERO) <= 0) {
+            return BigDecimal.ZERO;
+        }
+        return montant.multiply(TAUX_FRAIS_RETRAIT).setScale(2, RoundingMode.HALF_UP);
+    }
+
     @Transactional(readOnly = true)
     public BilanTresorerieDto calculerBilan() {
         var tousVersementsValides = versementPersistencePort.rechercher(null, null, StatutVersement.VALIDE, null, null, null);
 
         BigDecimal totalCollecteGeneral = BigDecimal.ZERO;
+        BigDecimal totalFraisDepotGeneral = BigDecimal.ZERO;
         BigDecimal totalCollecteFondsSoutien = BigDecimal.ZERO;
+        BigDecimal totalFraisDepotFondsSoutien = BigDecimal.ZERO;
 
         for (var v : tousVersementsValides) {
             BigDecimal m = v.getMontant() != null ? v.getMontant() : BigDecimal.ZERO;
+            BigDecimal fraisDepot = calculerFraisDepot(m);
             totalCollecteGeneral = totalCollecteGeneral.add(m);
+            totalFraisDepotGeneral = totalFraisDepotGeneral.add(fraisDepot);
             if (v.getMotif() == MotifVersement.FONDS_SOUTIEN
                     || (v.getCampagne() != null && v.getCampagne().toLowerCase().contains("soutien"))) {
                 totalCollecteFondsSoutien = totalCollecteFondsSoutien.add(m);
+                totalFraisDepotFondsSoutien = totalFraisDepotFondsSoutien.add(fraisDepot);
             }
         }
 
         BigDecimal totalDecaisseTotal = decaissementRepo.sumMontantTotal();
+        BigDecimal totalFraisRetraitGeneral = calculerFraisRetrait(totalDecaisseTotal);
         BigDecimal totalDecaisseFondsSoutien = decaissementRepo.sumMontantByTypeFonds("FONDS_SOUTIEN");
+        BigDecimal totalFraisRetraitFondsSoutien = calculerFraisRetrait(totalDecaisseFondsSoutien);
 
-        BigDecimal soldeGeneral = totalCollecteGeneral.subtract(totalDecaisseTotal);
-        BigDecimal soldeFondsSoutien = totalCollecteFondsSoutien.subtract(totalDecaisseFondsSoutien);
+        BigDecimal soldeGeneral = totalCollecteGeneral
+                .subtract(totalFraisDepotGeneral)
+                .subtract(totalDecaisseTotal)
+                .subtract(totalFraisRetraitGeneral);
+        BigDecimal soldeFondsSoutien = totalCollecteFondsSoutien
+                .subtract(totalFraisDepotFondsSoutien)
+                .subtract(totalDecaisseFondsSoutien)
+                .subtract(totalFraisRetraitFondsSoutien);
 
         return new BilanTresorerieDto(
                 totalCollecteGeneral,
+                totalFraisDepotGeneral,
                 totalDecaisseTotal,
+                totalFraisRetraitGeneral,
                 soldeGeneral,
                 totalCollecteFondsSoutien,
+                totalFraisDepotFondsSoutien,
                 totalDecaisseFondsSoutien,
+                totalFraisRetraitFondsSoutien,
                 soldeFondsSoutien
         );
     }

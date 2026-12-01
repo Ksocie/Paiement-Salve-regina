@@ -55,7 +55,7 @@ public class ExportExcelService {
 
             // Tableau Synthèse
             Row rHead = sheetBilan.createRow(rowIdx++);
-            String[] colsBilan = {"Compte de Trésorerie", "Total Collecté (FCFA)", "Total Décaissé (FCFA)", "Solde Disponible (FCFA)"};
+            String[] colsBilan = {"Compte de Trésorerie", "Total Collecté Brut (FCFA)", "Frais Dépôts (1,5%+100+1%)", "Total Décaissé (FCFA)", "Frais Retraits (1%)", "Solde Net Disponible (FCFA)"};
             for (int i = 0; i < colsBilan.length; i++) {
                 Cell c = rHead.createCell(i);
                 c.setCellValue(colsBilan[i]);
@@ -67,16 +67,20 @@ public class ExportExcelService {
             rGeneral.createCell(0).setCellValue("Caisse Générale (Cotisations & Dons)");
             rGeneral.getCell(0).setCellStyle(textStyle);
             creerCelluleNombre(rGeneral, 1, bilan != null ? bilan.totalCollecteGeneral() : BigDecimal.ZERO, numberStyle);
-            creerCelluleNombre(rGeneral, 2, bilan != null ? bilan.totalDecaisseGeneral() : BigDecimal.ZERO, numberStyle);
-            creerCelluleNombre(rGeneral, 3, bilan != null ? bilan.soldeGeneral() : BigDecimal.ZERO, numberStyle);
+            creerCelluleNombre(rGeneral, 2, bilan != null ? bilan.totalFraisDepotGeneral() : BigDecimal.ZERO, numberStyle);
+            creerCelluleNombre(rGeneral, 3, bilan != null ? bilan.totalDecaisseGeneral() : BigDecimal.ZERO, numberStyle);
+            creerCelluleNombre(rGeneral, 4, bilan != null ? bilan.totalFraisRetraitGeneral() : BigDecimal.ZERO, numberStyle);
+            creerCelluleNombre(rGeneral, 5, bilan != null ? bilan.soldeGeneral() : BigDecimal.ZERO, numberStyle);
 
             // Ligne Fonds de Soutien
             Row rFonds = sheetBilan.createRow(rowIdx++);
             rFonds.createCell(0).setCellValue("Fonds de Soutien (Présidence & Anciens)");
             rFonds.getCell(0).setCellStyle(textStyle);
             creerCelluleNombre(rFonds, 1, bilan != null ? bilan.totalCollecteFondsSoutien() : BigDecimal.ZERO, numberStyle);
-            creerCelluleNombre(rFonds, 2, bilan != null ? bilan.totalDecaisseFondsSoutien() : BigDecimal.ZERO, numberStyle);
-            creerCelluleNombre(rFonds, 3, bilan != null ? bilan.soldeFondsSoutien() : BigDecimal.ZERO, numberStyle);
+            creerCelluleNombre(rFonds, 2, bilan != null ? bilan.totalFraisDepotFondsSoutien() : BigDecimal.ZERO, numberStyle);
+            creerCelluleNombre(rFonds, 3, bilan != null ? bilan.totalDecaisseFondsSoutien() : BigDecimal.ZERO, numberStyle);
+            creerCelluleNombre(rFonds, 4, bilan != null ? bilan.totalFraisRetraitFondsSoutien() : BigDecimal.ZERO, numberStyle);
+            creerCelluleNombre(rFonds, 5, bilan != null ? bilan.soldeFondsSoutien() : BigDecimal.ZERO, numberStyle);
 
             for (int i = 0; i < colsBilan.length; i++) {
                 sheetBilan.autoSizeColumn(i);

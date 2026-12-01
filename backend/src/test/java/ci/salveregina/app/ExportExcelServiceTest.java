@@ -27,10 +27,14 @@ class ExportExcelServiceTest {
     void doitGenererFichierExcelFondsSoutien() throws IOException {
         BilanTresorerieDto bilan = new BilanTresorerieDto(
                 new BigDecimal("1000000"),
+                new BigDecimal("25200"),
                 new BigDecimal("200000"),
-                new BigDecimal("800000"),
+                new BigDecimal("2000"),
+                new BigDecimal("772800"),
                 new BigDecimal("500000"),
+                new BigDecimal("12700"),
                 new BigDecimal("150000"),
+                new BigDecimal("1500"),
                 new BigDecimal("350000")
         );
 

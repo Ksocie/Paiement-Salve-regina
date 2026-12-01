@@ -104,13 +104,32 @@
 
           <div class="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-200/60 text-xs">
             <div>
-              <span class="text-[10px] text-emerald-700/80 block font-medium">Total Collecté</span>
+              <span class="text-[10px] text-emerald-700/80 block font-medium">Total Collecté (brut)</span>
               <span class="font-bold text-emerald-950 text-sm">{{ (bilan?.totalCollecteGeneral || 0) | number }} F</span>
             </div>
             <div>
               <span class="text-[10px] text-rose-700/80 block font-medium">Total Décaissé</span>
               <span class="font-bold text-rose-700 text-sm">- {{ (bilan?.totalDecaisseGeneral || 0) | number }} F</span>
             </div>
+          </div>
+
+          <!-- Explication Frais GeniusPay (Admin & Trésorière uniquement) -->
+          <div class="rounded-xl bg-emerald-100/70 border border-emerald-200/80 p-2.5 text-[11px] text-emerald-950 flex flex-col gap-1">
+            <div class="flex items-center gap-1 font-bold text-emerald-900">
+              <span class="material-symbols-outlined text-[14px]">info</span>
+              <span>Frais GeniusPay déduits du solde</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-emerald-800">
+              <span>Dépôts (1,5% + 100 F + 1%) :</span>
+              <span class="font-bold text-rose-700">- {{ (bilan?.totalFraisDepotGeneral || 0) | number }} F</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-emerald-800">
+              <span>Retraits / Décaissements (1%) :</span>
+              <span class="font-bold text-rose-700">- {{ (bilan?.totalFraisRetraitGeneral || 0) | number }} F</span>
+            </div>
+            <p class="text-[10px] text-emerald-800/85 leading-snug pt-0.5 border-t border-emerald-200/60">
+              Ex : un dépôt de 200 F crédite 95 F nets (105 F de frais). Un retrait de 1 000 F débite 1 010 F (10 F de frais).
+            </p>
           </div>
 
           <!-- Bouton direct de décaissement sur le solde général -->
@@ -142,13 +161,32 @@
 
           <div class="grid grid-cols-2 gap-2 pt-2 border-t border-amber-200/70 text-xs">
             <div>
-              <span class="text-[10px] text-amber-700/80 block font-medium">Total Cotisé</span>
+              <span class="text-[10px] text-amber-700/80 block font-medium">Total Cotisé (brut)</span>
               <span class="font-bold text-amber-950 text-sm">{{ (bilan?.totalCollecteFondsSoutien || 0) | number }} F</span>
             </div>
             <div>
               <span class="text-[10px] text-rose-700/80 block font-medium">Total Décaissé</span>
               <span class="font-bold text-rose-700 text-sm">- {{ (bilan?.totalDecaisseFondsSoutien || 0) | number }} F</span>
             </div>
+          </div>
+
+          <!-- Explication Frais GeniusPay (Admin & Trésorière uniquement) -->
+          <div class="rounded-xl bg-amber-100/70 border border-amber-200/80 p-2.5 text-[11px] text-amber-950 flex flex-col gap-1">
+            <div class="flex items-center gap-1 font-bold text-amber-900">
+              <span class="material-symbols-outlined text-[14px]">info</span>
+              <span>Frais GeniusPay déduits du solde</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-amber-900/90">
+              <span>Dépôts (1,5% + 100 F + 1%) :</span>
+              <span class="font-bold text-rose-700">- {{ (bilan?.totalFraisDepotFondsSoutien || 0) | number }} F</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-amber-900/90">
+              <span>Retraits / Décaissements (1%) :</span>
+              <span class="font-bold text-rose-700">- {{ (bilan?.totalFraisRetraitFondsSoutien || 0) | number }} F</span>
+            </div>
+            <p class="text-[10px] text-amber-900/80 leading-snug pt-0.5 border-t border-amber-200/60">
+              Solde net après retenue GeniusPay sur les dépôts et 1% sur les décaissements.
+            </p>
           </div>
 
           <!-- Boutons directs : décaissement et export excel du fonds de soutien -->
@@ -264,7 +302,10 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0 pl-2">
-              <span class="font-extrabold text-sm text-rose-700">- {{ d.montant | number }} F</span>
+              <div class="text-right">
+                <span class="font-extrabold text-sm text-rose-700 block">- {{ d.montant | number }} F</span>
+                <span class="text-[10px] text-on-surface-variant block">+ {{ (d.montant * 0.01) | number }} F frais (1%)</span>
+              </div>
               <button
                 *ngIf="d.id"
                 type="button"
@@ -626,6 +667,11 @@
           [(ngModel)]="nouveauDecaissementMontant"
           placeholder="Ex: 25000"
           class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-sm font-bold text-on-surface border border-outline-variant/40 focus:border-rose-600 focus:outline-none">
+        <div *ngIf="nouveauDecaissementMontant && nouveauDecaissementMontant > 0"
+             class="mt-1 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200/70 text-[11px] text-rose-900 flex items-center justify-between">
+          <span>Frais retrait (1%) : <b>+ {{ (nouveauDecaissementMontant * 0.01) | number }} F</b></span>
+          <span>Débité du solde : <b>{{ (nouveauDecaissementMontant * 1.01) | number }} FCFA</b></span>
+        </div>
       </div>
 
       <!-- Motif -->
