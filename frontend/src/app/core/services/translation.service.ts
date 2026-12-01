@@ -73,4 +73,25 @@ export class TranslationService {
     }
     return value;
   }
+
+  tMotif(code: string | undefined | null, fallback?: string): string {
+    if (!code) return fallback || '';
+    const norm = code.trim().toUpperCase();
+    if (norm === 'TOUS') return this.t('MOTIFS.ALL_CATEGORIES');
+    const dict = this.dictionaries[this.lang()]?.['MOTIFS'];
+    if (dict && dict[norm]) return dict[norm];
+    return fallback || code;
+  }
+
+  tPupitre(codeOrLabel: string | undefined | null, fallback?: string): string {
+    if (!codeOrLabel) return fallback || '';
+    const raw = codeOrLabel.trim().toUpperCase();
+    if (raw === 'TOUS') return this.t('PUPITRES.ALL_PUPITRES');
+    const normalized = raw
+      .replace('TÉNOR', 'TENOR')
+      .replace('AMI / BIENFAITEUR', 'BIENFAITEUR');
+    const dict = this.dictionaries[this.lang()]?.['PUPITRES'];
+    if (dict && dict[normalized]) return dict[normalized];
+    return fallback || codeOrLabel;
+  }
 }

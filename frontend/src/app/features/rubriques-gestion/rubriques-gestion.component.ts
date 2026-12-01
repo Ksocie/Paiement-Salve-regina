@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { VersementService } from '../../core/services/versement.service';
 import { CreerRubriqueOptionDto, RubriqueOption } from '../../core/models/versement.model';
+import { TranslationService } from '../../core/services/translation.service';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 interface OptionEtendue extends RubriqueOption {
   enEdition?: boolean;
@@ -14,12 +16,13 @@ interface OptionEtendue extends RubriqueOption {
 @Component({
   selector: 'app-rubriques-gestion',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
   templateUrl: './rubriques-gestion.component.html'
 })
 export class RubriquesGestionComponent implements OnInit {
   private readonly versementService = inject(VersementService);
   private readonly router = inject(Router);
+  readonly translationService = inject(TranslationService);
 
   options: OptionEtendue[] = [];
   filtreType: 'TOUS' | 'ACTION_SOCIALE' | 'ACTION_CARITATIVE' | 'EVENEMENT' = 'TOUS';

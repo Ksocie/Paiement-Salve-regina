@@ -5,16 +5,19 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { VersementService } from '../../core/services/versement.service';
 import { Pupitre, Versement } from '../../core/models/versement.model';
 import { ReceiptModalComponent } from '../../shared/components/receipt-modal/receipt-modal.component';
+import { TranslationService } from '../../core/services/translation.service';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-cotisations',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ReceiptModalComponent],
+  imports: [CommonModule, FormsModule, RouterModule, ReceiptModalComponent, TranslatePipe],
   templateUrl: './cotisations.component.html'
 })
 export class CotisationsComponent implements OnInit {
   private readonly versementService = inject(VersementService);
   private readonly route = inject(ActivatedRoute);
+  readonly translationService = inject(TranslationService);
 
   versements: Versement[] = [];
   versementsFiltres: Versement[] = [];
@@ -39,10 +42,10 @@ export class CotisationsComponent implements OnInit {
 
   get motifsDisponibles(): { code: string; libelle: string }[] {
     const map = new Map<string, string>();
-    this.motifsPredefinis.forEach(m => map.set(m.code, m.libelle));
+    this.motifsPredefinis.forEach(m => map.set(m.code, this.translationService.tMotif(m.code, m.libelle)));
     this.versements.forEach(v => {
       if (v.motif && !map.has(v.motif)) {
-        map.set(v.motif, v.motifLibelle || v.motif);
+        map.set(v.motif, this.translationService.tMotif(v.motif, v.motifLibelle || v.motif));
       }
     });
     return Array.from(map.entries()).map(([code, libelle]) => ({ code, libelle }));

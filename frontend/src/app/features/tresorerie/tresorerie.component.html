@@ -344,7 +344,7 @@
             type="text"
             [(ngModel)]="rechercheTexte"
             (input)="appliquerFiltre()"
-            placeholder="Rechercher par nom, téléphone, motif ou réf..."
+            [placeholder]="'TREASURY.SEARCH_HISTORY_PLACEHOLDER' | t"
             class="w-full pl-9 pr-8 py-2 bg-surface-container-lowest rounded-xl text-xs font-medium text-on-surface placeholder:text-outline border border-outline-variant/40 focus:border-primary focus:outline-none transition-all">
           <button
             *ngIf="rechercheTexte"
@@ -359,7 +359,7 @@
         <div class="grid grid-cols-2 gap-2 text-xs">
           <!-- Dropdown Rubrique -->
           <div class="flex flex-col gap-0.5 relative">
-            <label class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Rubrique</label>
+            <label class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">{{ 'TREASURY.FILTER_RUBRIQUE' | t }}</label>
             
             <button
               type="button"
@@ -367,7 +367,7 @@
               class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/40 hover:border-primary/50 text-xs font-semibold text-on-surface transition-all cursor-pointer shadow-2xs">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="material-symbols-outlined text-[16px] text-primary shrink-0">{{ getIconeMotif(motifFiltre) }}</span>
-                <span class="truncate text-[11px]">{{ getLibelleMotifFiltre() }}</span>
+                <span class="truncate text-[11px]">{{ translationService.tMotif(motifFiltre, getLibelleMotifFiltre()) }}</span>
               </div>
               <span class="material-symbols-outlined text-[16px] text-outline shrink-0 transition-transform duration-200" [class.rotate-180]="dropdownRubriqueFiltreOuvert">expand_more</span>
             </button>
@@ -389,7 +389,7 @@
                 class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs transition-all">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="material-symbols-outlined text-[16px]">category</span>
-                  <span class="truncate text-xs">Toutes les rubriques</span>
+                  <span class="truncate text-xs">{{ 'MOTIFS.ALL_CATEGORIES' | t }}</span>
                 </div>
                 <span *ngIf="motifFiltre === 'TOUS'" class="material-symbols-outlined text-[16px] text-primary shrink-0">check_circle</span>
               </button>
@@ -401,7 +401,7 @@
                 class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs transition-all">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="material-symbols-outlined text-[16px]">{{ getIconeMotif(m.code) }}</span>
-                  <span class="truncate text-xs">{{ m.libelle }}</span>
+                  <span class="truncate text-xs">{{ translationService.tMotif(m.code, m.libelle) }}</span>
                 </div>
                 <span *ngIf="motifFiltre === m.code" class="material-symbols-outlined text-[16px] text-primary shrink-0">check_circle</span>
               </button>
@@ -410,7 +410,7 @@
 
           <!-- Dropdown Pupitre -->
           <div class="flex flex-col gap-0.5 relative">
-            <label class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Pupitre</label>
+            <label class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">{{ 'TREASURY.FILTER_PUPITRE' | t }}</label>
 
             <button
               type="button"
@@ -418,7 +418,7 @@
               class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/40 hover:border-primary/50 text-xs font-semibold text-on-surface transition-all cursor-pointer shadow-2xs">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="material-symbols-outlined text-[16px] text-secondary shrink-0">{{ getIconePupitre(pupitreFiltre) }}</span>
-                <span class="truncate text-[11px]">{{ getLibellePupitreFiltre() }}</span>
+                <span class="truncate text-[11px]">{{ translationService.tPupitre(pupitreFiltre, getLibellePupitreFiltre()) }}</span>
               </div>
               <span class="material-symbols-outlined text-[16px] text-outline shrink-0 transition-transform duration-200" [class.rotate-180]="dropdownPupitreFiltreOuvert">expand_more</span>
             </button>
@@ -440,7 +440,7 @@
                 class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs transition-all">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="material-symbols-outlined text-[16px]">groups</span>
-                  <span class="truncate text-xs">Tous les pupitres</span>
+                  <span class="truncate text-xs">{{ 'PUPITRES.ALL_PUPITRES' | t }}</span>
                 </div>
                 <span *ngIf="pupitreFiltre === 'TOUS'" class="material-symbols-outlined text-[16px] text-secondary shrink-0">check_circle</span>
               </button>
@@ -452,7 +452,7 @@
                 class="w-full px-3 py-2 flex items-center justify-between gap-2 text-left text-xs transition-all">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="material-symbols-outlined text-[16px]">{{ getIconePupitre(p) }}</span>
-                  <span class="truncate text-xs">{{ p }}</span>
+                  <span class="truncate text-xs">{{ translationService.tPupitre(p, p) }}</span>
                 </div>
                 <span *ngIf="pupitreFiltre === p" class="material-symbols-outlined text-[16px] text-secondary shrink-0">check_circle</span>
               </button>
@@ -463,7 +463,7 @@
         <!-- Synthèse du filtre & Export Excel -->
         <div class="flex items-center justify-between pt-1 border-t border-outline-variant/20 text-xs flex-wrap gap-2">
           <span class="text-[11px] text-on-surface-variant">
-            <b>{{ versementsFiltres.length }}</b> versement(s) • Total : <b class="text-primary">{{ totalVersementsFiltres | number }} FCFA</b>
+            <b>{{ versementsFiltres.length }}</b> {{ 'TREASURY.TRANSACTIONS_FOUND' | t }} • Total : <b class="text-primary">{{ totalVersementsFiltres | number }} {{ 'COMMON.FCFA' | t }}</b>
           </span>
 
           <button
@@ -472,7 +472,7 @@
             (click)="exporterExcelGlobal()"
             class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs transition-all cursor-pointer disabled:opacity-50">
             <span class="material-symbols-outlined text-[14px]">table_view</span>
-            <span>Exporter en Excel (.xlsx)</span>
+            <span>{{ 'TREASURY.EXPORT_EXCEL' | t }} (.xlsx)</span>
           </button>
         </div>
       </div>
@@ -481,7 +481,7 @@
       <div class="flex flex-col gap-2">
         <div *ngIf="chargementDonnees" class="py-8 text-center text-xs text-on-surface-variant flex flex-col items-center gap-2">
           <div class="w-7 h-7 border-3 border-primary border-t-transparent rounded-full animate-spin"></div>
-          <span>Chargement des transactions...</span>
+          <span>{{ 'COMMON.LOADING' | t }}</span>
         </div>
 
         <div *ngIf="!chargementDonnees && versementsFiltres.length === 0" class="py-12 text-center text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
@@ -648,28 +648,31 @@
 
       <!-- Compte à débiter -->
       <div class="flex flex-col gap-1">
-        <label class="text-[11px] font-bold text-on-surface-variant">Compte à débiter :</label>
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-bold text-on-surface-variant">{{ 'TREASURY.ACCOUNT_TO_DEBIT' | t }}</label>
+          <span class="text-[11px] font-bold text-primary">{{ 'TREASURY.AVAILABLE_FOR_DEBIT' | t }} {{ soldeDisponiblePourDecaissement | number }} {{ 'COMMON.FCFA' | t }}</span>
+        </div>
         <div class="grid grid-cols-2 gap-2 text-xs">
           <button
             type="button"
             (click)="nouveauDecaissementType = 'GENERAL'"
             [ngClass]="nouveauDecaissementType === 'GENERAL' ? 'bg-emerald-700 text-white font-bold shadow-xs' : 'bg-surface-container text-on-surface-variant'"
             class="py-2.5 px-2.5 rounded-xl transition-all text-center cursor-pointer">
-            Caisse Générale
+            {{ 'TREASURY.GENERAL_BALANCE' | t }}
           </button>
           <button
             type="button"
             (click)="nouveauDecaissementType = 'FONDS_SOUTIEN'"
             [ngClass]="nouveauDecaissementType === 'FONDS_SOUTIEN' ? 'bg-amber-700 text-white font-bold shadow-xs' : 'bg-surface-container text-on-surface-variant'"
             class="py-2.5 px-2.5 rounded-xl transition-all text-center cursor-pointer">
-            Fonds de Soutien
+            {{ 'TREASURY.SUPPORT_FUND' | t }}
           </button>
         </div>
       </div>
 
       <!-- Montant -->
       <div class="flex flex-col gap-1">
-        <label class="text-[11px] font-semibold text-on-surface">Montant (FCFA) *</label>
+        <label class="text-[11px] font-semibold text-on-surface">{{ 'TREASURY.AMOUNT_REQUIRED' | t }}</label>
         <input
           type="number"
           min="100"
@@ -677,39 +680,44 @@
           placeholder="Ex: 25000"
           class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-sm font-bold text-on-surface border border-outline-variant/40 focus:border-rose-600 focus:outline-none">
         <div *ngIf="nouveauDecaissementMontant && nouveauDecaissementMontant > 0"
-             class="mt-1 px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200/70 text-[11px] text-rose-900 flex items-center justify-between">
-          <span>Frais retrait (1%) : <b>+ {{ (nouveauDecaissementMontant * 0.01) | number }} F</b></span>
-          <span>Débité du solde : <b>{{ (nouveauDecaissementMontant * 1.01) | number }} FCFA</b></span>
+             class="mt-1 px-2.5 py-1.5 rounded-lg border text-[11px] flex items-center justify-between"
+             [ngClass]="retraitDepasseSolde ? 'bg-rose-100 border-rose-400 text-rose-950 font-semibold' : 'bg-rose-50 border-rose-200/70 text-rose-900'">
+          <span>{{ 'TREASURY.WITHDRAWAL_FEE_PREVIEW' | t:{ fee: (nouveauDecaissementMontant * 0.01 | number) || '0' } }}</span>
+          <span>{{ 'TREASURY.DEBITED_FROM_BALANCE' | t:{ total: (nouveauDecaissementMontant * 1.01 | number) || '0' } }}</span>
+        </div>
+        <div *ngIf="retraitDepasseSolde" class="text-[11px] text-rose-700 font-bold flex items-center gap-1">
+          <span class="material-symbols-outlined text-[14px]">block</span>
+          <span>{{ 'TREASURY.ERR_INSUFFICIENT_BALANCE' | t:{ available: (soldeDisponiblePourDecaissement | number) || '0', required: ((nouveauDecaissementMontant || 0) * 1.01 | number) || '0' } }}</span>
         </div>
       </div>
 
       <!-- Motif -->
       <div class="flex flex-col gap-1">
-        <label class="text-[11px] font-semibold text-on-surface">Motif / Justificatif du retrait *</label>
+        <label class="text-[11px] font-semibold text-on-surface">{{ 'TREASURY.MOTIF_REQUIRED' | t }}</label>
         <input
           type="text"
           [(ngModel)]="nouveauDecaissementMotif"
-          placeholder="Ex: Sonorisation, déplacement, achat partitions..."
+          [placeholder]="'TREASURY.MOTIF_PLACEHOLDER' | t"
           class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs text-on-surface border border-outline-variant/40 focus:border-rose-600 focus:outline-none">
       </div>
 
       <!-- Bénéficiaire -->
       <div class="flex flex-col gap-1">
-        <label class="text-[11px] font-semibold text-on-surface">Bénéficiaire</label>
+        <label class="text-[11px] font-semibold text-on-surface">{{ 'TREASURY.BENEFICIARY' | t }}</label>
         <input
           type="text"
           [(ngModel)]="nouveauDecaissementBeneficiaire"
-          placeholder="Ex: Technicien, Chef de choeur, Prestataire..."
+          [placeholder]="'TREASURY.BENEFICIARY_PLACEHOLDER' | t"
           class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs text-on-surface border border-outline-variant/40 focus:border-rose-600 focus:outline-none">
       </div>
 
       <!-- Auteur -->
       <div class="flex flex-col gap-1">
-        <label class="text-[11px] font-semibold text-on-surface">Enregistré par (Auteur)</label>
+        <label class="text-[11px] font-semibold text-on-surface">{{ 'TREASURY.AUTHOR' | t }}</label>
         <input
           type="text"
           [(ngModel)]="nouveauDecaissementAuteur"
-          placeholder="Nom de la trésorière"
+          [placeholder]="'TREASURY.AUTHOR_PLACEHOLDER' | t"
           class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs text-on-surface border border-outline-variant/40 focus:border-rose-600 focus:outline-none">
       </div>
 
@@ -727,7 +735,7 @@
         </button>
         <button
           type="button"
-          [disabled]="chargementDecaissement"
+          [disabled]="chargementDecaissement || retraitDepasseSolde"
           (click)="validerNouveauDecaissement()"
           class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md flex items-center gap-1.5 disabled:opacity-50 cursor-pointer">
           <span *ngIf="chargementDecaissement" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>

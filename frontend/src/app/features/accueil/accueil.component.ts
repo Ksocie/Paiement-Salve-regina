@@ -7,11 +7,13 @@ import { VersementService } from '../../core/services/versement.service';
 import { CreerVersementDto, MotifVersement, OperateurPaiement, Pupitre, RubriqueOption, Versement } from '../../core/models/versement.model';
 import { QrModalService } from '../../core/services/qr-modal.service';
 import { ReceiptModalComponent } from '../../shared/components/receipt-modal/receipt-modal.component';
+import { TranslationService } from '../../core/services/translation.service';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-accueil',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ReceiptModalComponent],
+  imports: [CommonModule, FormsModule, RouterModule, ReceiptModalComponent, TranslatePipe],
   templateUrl: './accueil.component.html'
 })
 export class AccueilComponent implements OnInit {
@@ -19,6 +21,7 @@ export class AccueilComponent implements OnInit {
   private readonly versementService = inject(VersementService);
   private readonly qrModalService = inject(QrModalService);
   private readonly route = inject(ActivatedRoute);
+  readonly translationService = inject(TranslationService);
 
   showPwaBanner = true;
   enCours = false;
@@ -147,7 +150,7 @@ export class AccueilComponent implements OnInit {
   ];
 
   obtenirLibelleMotif(valeur: MotifVersement): string {
-    return this.motifs.find(m => m.valeur === valeur)?.libelle || valeur;
+    return this.translationService.tMotif(valeur, this.motifs.find(m => m.valeur === valeur)?.libelle || valeur);
   }
 
   obtenirIconeMotif(valeur: MotifVersement): string {
@@ -155,7 +158,9 @@ export class AccueilComponent implements OnInit {
   }
 
   obtenirDescriptionMotif(valeur: MotifVersement): string {
-    return this.motifs.find(m => m.valeur === valeur)?.description || '';
+    const key = `MOTIFS.${valeur}_DESC`;
+    const translated = this.translationService.t(key);
+    return translated !== key ? translated : (this.motifs.find(m => m.valeur === valeur)?.description || '');
   }
 
   selectionnerMotifDepuisMenu(valeur: MotifVersement): void {
@@ -175,7 +180,7 @@ export class AccueilComponent implements OnInit {
   ];
 
   obtenirLibellePupitre(valeur: Pupitre): string {
-    return this.pupitres.find(p => p.valeur === valeur)?.libelle || valeur;
+    return this.translationService.tPupitre(valeur, this.pupitres.find(p => p.valeur === valeur)?.libelle || valeur);
   }
 
   obtenirIconePupitre(valeur: Pupitre): string {
@@ -183,7 +188,9 @@ export class AccueilComponent implements OnInit {
   }
 
   obtenirDescriptionPupitre(valeur: Pupitre): string {
-    return this.pupitres.find(p => p.valeur === valeur)?.description || '';
+    const key = `PUPITRES.${valeur}_DESC`;
+    const translated = this.translationService.t(key);
+    return translated !== key ? translated : (this.pupitres.find(p => p.valeur === valeur)?.description || '');
   }
 
   selectionnerPupitreDepuisMenu(valeur: Pupitre): void {

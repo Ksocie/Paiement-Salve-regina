@@ -23,13 +23,13 @@
         <span class="material-symbols-outlined text-[26px]">qr_code_2</span>
       </div>
       <span class="text-[11px] uppercase font-bold tracking-widest text-secondary">
-        Chorale Salve Regina
+        {{ 'COMMON.CHOIR_FULL_NAME' | t }}
       </span>
       <h3 class="font-serif-sacred text-2xl font-bold text-on-surface leading-tight">
-        Scanner &amp; Partager
+        {{ 'QR_MODAL.TITLE' | t }}
       </h3>
       <p class="text-xs text-on-surface-variant">
-        Faites scanner ce code pour accéder directement à la page des cotisations et offrandes.
+        {{ 'QR_MODAL.SUBTITLE' | t }}
       </p>
     </div>
 
@@ -57,7 +57,7 @@
         <span class="material-symbols-outlined text-[16px]">
           {{ lienCopie() ? 'check' : 'content_copy' }}
         </span>
-        <span>{{ lienCopie() ? 'Copié !' : 'Copier' }}</span>
+        <span>{{ (lienCopie() ? 'QR_MODAL.LINK_COPIED' : 'QR_MODAL.COPY_BTN') | t }}</span>
       </button>
     </div>
 
@@ -68,7 +68,7 @@
         (click)="partager()"
         class="py-2.5 px-3 rounded-xl bg-primary text-on-primary text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all hover:bg-primary/95">
         <span class="material-symbols-outlined text-[18px]">share</span>
-        <span>Partager</span>
+        <span>{{ 'QR_MODAL.SHARE_BTN' | t }}</span>
       </button>
 
       <a
@@ -76,7 +76,7 @@
         download="qrcode-salve-regina.png"
         class="py-2.5 px-3 rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all text-center">
         <span class="material-symbols-outlined text-[18px]">download</span>
-        <span>Télécharger</span>
+        <span>{{ 'QR_MODAL.DOWNLOAD_BTN' | t }}</span>
       </a>
     </div>
 

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Subscription, interval } from 'rxjs';
 import { Versement } from '../../../core/models/versement.model';
 import { VersementService } from '../../../core/services/versement.service';
+import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 
 @Component({
@@ -16,6 +17,7 @@ export class ReceiptModalComponent implements OnInit, OnDestroy {
   @Output() fermer = new EventEmitter<void>();
 
   private readonly versementService = inject(VersementService);
+  private readonly translationService = inject(TranslationService);
   private pollSub?: Subscription;
 
   ngOnInit(): void {
@@ -160,7 +162,7 @@ export class ReceiptModalComponent implements OnInit, OnDestroy {
       }
       const v = this.versement;
       const width = 720;
-      const height = 980;
+      const height = 860;
 
       const canvas = document.createElement('canvas');
       canvas.width = width;
@@ -170,83 +172,78 @@ export class ReceiptModalComponent implements OnInit, OnDestroy {
         return reject(new Error('Contexte Canvas inaccessible'));
       }
 
-      // 1. Fond blanc pur
-      ctx.fillStyle = '#FFFFFF';
+      const textColor = '#1F2937'; // Couleur unique sobre pour tout le texte du reçu
+      const isEn = this.translationService.lang() === 'en';
+
+      // 1. Fond chaud crème / parchemin (moins blanc / moins pâle)
+      ctx.fillStyle = '#EFE8D8';
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Bordure double dorée et bleue extérieure
-      ctx.strokeStyle = '#D97706';
-      ctx.lineWidth = 4;
-      this.dessinerRectArrondi(ctx, 12, 12, width - 24, height - 24, 20);
+      // 2. Bordure simple sobre
+      ctx.strokeStyle = '#B8AD99';
+      ctx.lineWidth = 2;
+      this.dessinerRectArrondi(ctx, 16, 16, width - 32, height - 32, 16);
       ctx.stroke();
 
-      ctx.strokeStyle = '#1E3A8A';
-      ctx.lineWidth = 1.5;
-      this.dessinerRectArrondi(ctx, 18, 18, width - 36, height - 36, 16);
-      ctx.stroke();
-
-      // 3. En-tête : Croix / Emblème et Titre
+      // 3. En-tête : Croix, Nom et Devise (couleur unique)
       ctx.textAlign = 'center';
+      ctx.fillStyle = textColor;
 
-      // Croix sacrée
-      ctx.fillStyle = '#D97706';
       ctx.font = 'bold 22px "Segoe UI", Arial, sans-serif';
       ctx.fillText('✟', width / 2, 58);
 
-      // Nom de la chorale
-      ctx.fillStyle = '#1A365D';
       ctx.font = 'bold 28px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('CHORALE SALVE REGINA', width / 2, 95);
+      ctx.fillText(isEn ? 'SALVE REGINA CHOIR' : 'CHORALE SALVE REGINA', width / 2, 95);
 
-      // Devise
-      ctx.fillStyle = '#64748B';
       ctx.font = 'italic 14px "Segoe UI", Arial, sans-serif';
       ctx.fillText('« Qui bene cantat, bis orat » • Paroisse Saint-Jean d\'Abidjan', width / 2, 120);
 
-      // Badge Pilule Statut
+      // Badge Statut sobre (même couleur de texte)
       const estValide = v.statut === 'VALIDE';
-      const badgeText = estValide ? '✔ REÇU NUMÉRIQUE OFFICIEL • VALIDÉ' : '⏳ PAIEMENT EN ATTENTE';
+      const badgeText = estValide
+        ? (isEn ? '✔ OFFICIAL RECEIPT • VALIDATED' : '✔ REÇU NUMÉRIQUE OFFICIEL • VALIDÉ')
+        : (isEn ? '⏳ PAYMENT PENDING' : '⏳ PAIEMENT EN ATTENTE');
       const badgeY = 142;
-      const badgeW = 340;
+      const badgeW = 350;
       const badgeH = 32;
       const badgeX = (width - badgeW) / 2;
 
-      ctx.fillStyle = estValide ? '#D1FAE5' : '#FEF3C7';
+      ctx.fillStyle = '#E3DAC6';
       this.dessinerRectArrondi(ctx, badgeX, badgeY, badgeW, badgeH, 16);
       ctx.fill();
 
-      ctx.strokeStyle = estValide ? '#10B981' : '#F59E0B';
+      ctx.strokeStyle = '#B8AD99';
       ctx.lineWidth = 1.5;
       this.dessinerRectArrondi(ctx, badgeX, badgeY, badgeW, badgeH, 16);
       ctx.stroke();
 
-      ctx.fillStyle = estValide ? '#065F46' : '#92400E';
+      ctx.fillStyle = textColor;
       ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif';
       ctx.fillText(badgeText, width / 2, badgeY + 21);
 
-      // 4. Carte intérieure de détail (gris très clair arrondi)
+      // 4. Carte intérieure de détail
       const cardX = 40;
       const cardY = 195;
       const cardW = width - 80;
-      const cardH = 635;
+      const cardH = 625;
 
-      ctx.fillStyle = '#F8FAFC';
+      ctx.fillStyle = '#FAF6EC';
       this.dessinerRectArrondi(ctx, cardX, cardY, cardW, cardH, 16);
       ctx.fill();
 
-      ctx.strokeStyle = '#E2E8F0';
+      ctx.strokeStyle = '#CFC5B1';
       ctx.lineWidth = 1.5;
       this.dessinerRectArrondi(ctx, cardX, cardY, cardW, cardH, 16);
       ctx.stroke();
 
       // Référence Versement (haut de carte)
-      ctx.fillStyle = '#1E3A8A';
+      ctx.fillStyle = textColor;
       ctx.font = 'bold 16px "Courier New", monospace, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(`RÉFÉRENCE : ${v.reference}`, cardX + 24, cardY + 36);
+      ctx.fillText(`${isEn ? 'REFERENCE' : 'RÉFÉRENCE'} : ${v.reference}`, cardX + 24, cardY + 36);
 
       // Ligne séparatrice
-      ctx.strokeStyle = '#E2E8F0';
+      ctx.strokeStyle = '#D8D0BE';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(cardX + 20, cardY + 54);
@@ -254,38 +251,38 @@ export class ReceiptModalComponent implements OnInit, OnDestroy {
       ctx.stroke();
 
       // Lignes de données
-      const dateText = v.dateCreation ? new Date(v.dateCreation).toLocaleString('fr-FR', {
+      const dateText = v.dateCreation ? new Date(v.dateCreation).toLocaleString(isEn ? 'en-GB' : 'fr-FR', {
         day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
       }) : '—';
 
-      const lignes: { label: string; val: string; boldVal?: boolean; colorVal?: string }[] = [
-        { label: 'Donateur / Choriste', val: v.nomDonateur || 'Anonyme', boldVal: true },
-        { label: 'Pupitre', val: v.pupitreLibelle || v.pupitre || 'Choriste', colorVal: '#1E3A8A', boldVal: true },
-        { label: 'Rubrique', val: v.rubriqueLibelle || v.rubrique || v.motifLibelle || v.motif || 'Cotisation', colorVal: '#1A365D', boldVal: true }
+      const lignes: { label: string; val: string; boldVal?: boolean }[] = [
+        { label: this.translationService.t('RECEIPT.DONOR'), val: v.nomDonateur || (isEn ? 'Anonymous' : 'Anonyme'), boldVal: true },
+        { label: this.translationService.t('RECEIPT.PUPITRE'), val: v.pupitreLibelle || v.pupitre || 'Choriste', boldVal: true },
+        { label: this.translationService.t('RECEIPT.CATEGORY'), val: v.rubriqueLibelle || v.rubrique || v.motifLibelle || v.motif || 'Cotisation', boldVal: true }
       ];
 
       if (v.campagne && v.campagne !== (v.rubriqueLibelle || v.motifLibelle)) {
-        lignes.push({ label: 'Précision / Motif', val: v.campagne });
+        lignes.push({ label: isEn ? 'Details / Reason' : 'Précision / Motif', val: v.campagne });
       }
 
       if (v.commentaire && !v.commentaire.startsWith('Versement ')) {
-        lignes.push({ label: 'Commentaire', val: v.commentaire });
+        lignes.push({ label: isEn ? 'Comment' : 'Commentaire', val: v.commentaire });
       }
 
-      lignes.push({ label: 'Moyen de paiement', val: v.operateurLibelle || v.operateur || 'Mobile Money', colorVal: '#D97706', boldVal: true });
-      lignes.push({ label: 'Date & Heure', val: dateText });
+      lignes.push({ label: this.translationService.t('RECEIPT.OPERATOR'), val: v.operateurLibelle || v.operateur || 'Mobile Money', boldVal: true });
+      lignes.push({ label: this.translationService.t('RECEIPT.DATE'), val: dateText });
 
       let currentY = cardY + 90;
       const lineHeight = 42;
 
       for (const row of lignes) {
         ctx.textAlign = 'left';
-        ctx.fillStyle = '#64748B';
+        ctx.fillStyle = textColor;
         ctx.font = '14px "Segoe UI", Arial, sans-serif';
         ctx.fillText(row.label, cardX + 24, currentY);
 
         ctx.textAlign = 'right';
-        ctx.fillStyle = row.colorVal || '#0F172A';
+        ctx.fillStyle = textColor;
         ctx.font = (row.boldVal ? 'bold ' : '') + '15px "Segoe UI", Arial, sans-serif';
 
         // Truncate if too long
@@ -298,8 +295,8 @@ export class ReceiptModalComponent implements OnInit, OnDestroy {
         }
         ctx.fillText(valText, cardX + cardW - 24, currentY);
 
-        // Fine ligne pointillée
-        ctx.strokeStyle = '#F1F5F9';
+        // Fine ligne séparatrice
+        ctx.strokeStyle = '#E5DEC9';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(cardX + 24, currentY + 12);
@@ -309,44 +306,30 @@ export class ReceiptModalComponent implements OnInit, OnDestroy {
         currentY += lineHeight;
       }
 
-      // Bloc Montant Réglé (Mis en valeur)
-      const boxMontantY = cardY + cardH - 145;
-      const boxMontantH = 115;
+      // Bloc Montant Réglé (sobre, même couleur de texte)
+      const boxMontantY = cardY + cardH - 140;
+      const boxMontantH = 112;
       const boxMontantW = cardW - 48;
       const boxMontantX = cardX + 24;
 
-      ctx.fillStyle = '#EFF6FF';
+      ctx.fillStyle = '#EDE5D2';
       this.dessinerRectArrondi(ctx, boxMontantX, boxMontantY, boxMontantW, boxMontantH, 14);
       ctx.fill();
 
-      ctx.strokeStyle = '#BFDBFE';
+      ctx.strokeStyle = '#C7BCA4';
       ctx.lineWidth = 1.5;
       this.dessinerRectArrondi(ctx, boxMontantX, boxMontantY, boxMontantW, boxMontantH, 14);
       ctx.stroke();
 
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#2563EB';
+      ctx.fillStyle = textColor;
       ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('MONTANT TOTAL RÉGLÉ', width / 2, boxMontantY + 32);
+      ctx.fillText(isEn ? 'TOTAL AMOUNT PAID' : 'MONTANT TOTAL RÉGLÉ', width / 2, boxMontantY + 32);
 
-      ctx.fillStyle = '#1E3A8A';
+      ctx.fillStyle = textColor;
       ctx.font = 'bold 36px "Segoe UI", Arial, sans-serif';
-      const montantFmt = (v.montant || 0).toLocaleString('fr-FR') + ' FCFA';
+      const montantFmt = (v.montant || 0).toLocaleString(isEn ? 'en-US' : 'fr-FR') + ' FCFA';
       ctx.fillText(montantFmt, width / 2, boxMontantY + 80);
-
-      // 5. Pied de page sécurisé
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#64748B';
-      ctx.font = '11px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Document officiel numérique scellé • Conforme aux registres paroissiaux', width / 2, cardY + cardH + 34);
-
-      ctx.fillStyle = '#94A3B8';
-      ctx.font = '10px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('Célébration du Grand Jubilé des 20 Ans de Grâce (2006 - 2026) • Chorale Salve Regina', width / 2, cardY + cardH + 52);
-
-      // Barre dorée finale
-      ctx.fillStyle = '#D97706';
-      ctx.fillRect(width / 2 - 80, height - 38, 160, 4);
 
       // Conversion en Blob PNG
       canvas.toBlob((blob) => {

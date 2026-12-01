@@ -266,16 +266,35 @@ export class TresorerieComponent implements OnInit {
     this.afficherModalDecaissement = true;
   }
 
+  get soldeDisponiblePourDecaissement(): number {
+    if (!this.bilan) return 0;
+    return this.nouveauDecaissementType === 'FONDS_SOUTIEN'
+      ? Math.min(this.bilan.soldeFondsSoutien || 0, this.bilan.soldeGeneral || 0)
+      : (this.bilan.soldeGeneral || 0);
+  }
+
+  get retraitDepasseSolde(): boolean {
+    const mnt = this.nouveauDecaissementMontant || 0;
+    return mnt > 0 && (mnt * 1.01) > this.soldeDisponiblePourDecaissement;
+  }
+
   validerNouveauDecaissement(): void {
     const mnt = this.nouveauDecaissementMontant;
     const motif = (this.nouveauDecaissementMotif || '').trim();
 
     if (!mnt || mnt <= 0) {
-      this.erreurDecaissement = 'Veuillez saisir un montant valide.';
+      this.erreurDecaissement = this.translationService.t('TREASURY.ERR_INVALID_AMOUNT');
+      return;
+    }
+    if (this.retraitDepasseSolde) {
+      this.erreurDecaissement = this.translationService.t('TREASURY.ERR_INSUFFICIENT_BALANCE', {
+        available: this.soldeDisponiblePourDecaissement.toLocaleString(),
+        required: (mnt * 1.01).toLocaleString()
+      });
       return;
     }
     if (!motif) {
-      this.erreurDecaissement = 'Le motif ou justificatif est obligatoire.';
+      this.erreurDecaissement = this.translationService.t('TREASURY.ERR_MOTIF_REQUIRED');
       return;
     }
 

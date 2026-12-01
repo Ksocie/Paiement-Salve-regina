@@ -1,5 +1,6 @@
 package ci.salveregina.app.application.service;
 
+import ci.salveregina.app.domain.exception.MetierException;
 import ci.salveregina.app.domain.model.MotifVersement;
 import ci.salveregina.app.domain.model.StatutVersement;
 import ci.salveregina.app.domain.port.out.VersementPersistencePort;
@@ -45,10 +46,30 @@ public class DecaissementService {
     }
 
     public DecaissementDto enregistrerDecaissement(CreerDecaissementDto dto) {
+        if (dto.montant() == null || dto.montant().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new MetierException("Le montant du décaissement doit être strictement positif.");
+        }
+
+        String typeFonds = dto.typeFonds() != null ? dto.typeFonds().trim().toUpperCase() : "GENERAL";
+        BigDecimal totalDebit = dto.montant().add(calculerFraisRetrait(dto.montant()));
+        BilanTresorerieDto bilan = calculerBilan();
+
+        if ("FONDS_SOUTIEN".equals(typeFonds)) {
+            if (totalDebit.compareTo(bilan.soldeFondsSoutien()) > 0) {
+                throw new MetierException("Retrait bloqué : solde insuffisant sur le Fonds de Soutien (disponible : "
+                        + bilan.soldeFondsSoutien() + " FCFA, requis avec frais 1% : " + totalDebit + " FCFA).");
+            }
+        }
+
+        if (totalDebit.compareTo(bilan.soldeGeneral()) > 0) {
+            throw new MetierException("Retrait bloqué : solde insuffisant sur la Caisse Générale (disponible : "
+                    + bilan.soldeGeneral() + " FCFA, requis avec frais 1% : " + totalDebit + " FCFA).");
+        }
+
         String ref = "DEC-" + Year.now().getValue() + "-" + (100000 + random.nextInt(900000));
         DecaissementEntity entity = DecaissementEntity.builder()
                 .reference(ref)
-                .typeFonds(dto.typeFonds() != null ? dto.typeFonds().trim().toUpperCase() : "GENERAL")
+                .typeFonds(typeFonds)
                 .montant(dto.montant())
                 .motif(dto.motif())
                 .beneficiaire(dto.beneficiaire())
