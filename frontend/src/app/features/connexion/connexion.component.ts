@@ -3,17 +3,20 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { VersementService } from '../../core/services/versement.service';
+import { TranslationService } from '../../core/services/translation.service';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-connexion',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
   templateUrl: './connexion.component.html'
 })
 export class ConnexionComponent implements OnInit {
   private readonly versementService = inject(VersementService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  readonly translationService = inject(TranslationService);
 
   identifiant = '';
   motDePasse = '';

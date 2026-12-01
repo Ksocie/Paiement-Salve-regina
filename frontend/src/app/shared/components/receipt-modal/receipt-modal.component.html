@@ -31,17 +31,17 @@
       </div>
 
       <div class="flex justify-between items-center">
-        <span class="text-on-surface-variant text-xs">Donateur / Choriste</span>
+        <span class="text-on-surface-variant text-xs">{{ 'RECEIPT.DONOR' | t }}</span>
         <span class="font-semibold text-on-surface text-right">{{ versement.nomDonateur }}</span>
       </div>
 
       <div class="flex justify-between items-center">
-        <span class="text-on-surface-variant text-xs">Pupitre</span>
+        <span class="text-on-surface-variant text-xs">{{ 'RECEIPT.PUPITRE' | t }}</span>
         <span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed text-xs font-bold">{{ versement.pupitreLibelle || versement.pupitre }}</span>
       </div>
 
       <div class="flex justify-between items-center">
-        <span class="text-on-surface-variant text-xs">Rubrique</span>
+        <span class="text-on-surface-variant text-xs">{{ 'RECEIPT.CATEGORY' | t }}</span>
         <span class="font-bold text-primary text-right">
           {{ versement.rubriqueLibelle || versement.rubrique || versement.motifLibelle || versement.motif }}
         </span>
@@ -60,17 +60,17 @@
       </div>
 
       <div class="flex justify-between items-center">
-        <span class="text-on-surface-variant text-xs">Moyen de paiement</span>
+        <span class="text-on-surface-variant text-xs">{{ 'RECEIPT.OPERATOR' | t }}</span>
         <span class="font-bold text-secondary">{{ versement.operateurLibelle || versement.operateur }}</span>
       </div>
 
       <div class="flex justify-between items-center pt-2 border-t border-outline-variant/30">
-        <span class="font-bold text-on-surface">Montant Réglé</span>
-        <span class="text-lg font-bold text-primary">{{ versement.montant | number }} FCFA</span>
+        <span class="font-bold text-on-surface">{{ 'RECEIPT.AMOUNT_PAID' | t }}</span>
+        <span class="text-lg font-bold text-primary">{{ versement.montant | number }} {{ 'COMMON.FCFA' | t }}</span>
       </div>
 
       <div class="flex justify-between items-center text-xs text-on-surface-variant">
-        <span>Date &amp; Heure</span>
+        <span>{{ 'RECEIPT.DATE' | t }}</span>
         <span>{{ versement.dateCreation | date:'dd/MM/yyyy HH:mm' }}</span>
       </div>
 
@@ -124,7 +124,7 @@
         class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-md active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50">
         <span *ngIf="enPartage" class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
         <span *ngIf="!enPartage" class="material-symbols-outlined text-[18px]">share</span>
-        <span>{{ enPartage ? 'Génération de l\'image...' : 'Partager l\'image du reçu (WhatsApp)' }}</span>
+        <span>{{ (enPartage ? 'RECEIPT.GENERATING_IMAGE' : 'RECEIPT.SHARE_IMAGE') | t }}</span>
       </button>
 
       <div class="flex gap-2">
@@ -133,7 +133,7 @@
           (click)="imprimer()"
           class="flex-1 py-2.5 px-3 rounded-xl bg-surface-container text-on-surface font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-surface-variant transition-colors cursor-pointer">
           <span class="material-symbols-outlined text-[16px]">print</span>
-          Imprimer / PDF
+          {{ 'RECEIPT.PRINT_PDF' | t }}
         </button>
 
         <button
@@ -141,7 +141,7 @@
           (click)="telechargerImage()"
           class="flex-1 py-2.5 px-3 rounded-xl bg-surface-container-high text-on-surface font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-surface-container-highest transition-colors cursor-pointer">
           <span class="material-symbols-outlined text-[16px]">image</span>
-          Image PNG
+          {{ 'RECEIPT.DOWNLOAD_PNG' | t }}
         </button>
       </div>
     </div>

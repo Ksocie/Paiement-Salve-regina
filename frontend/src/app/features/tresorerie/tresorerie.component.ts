@@ -13,17 +13,20 @@ import {
   Versement
 } from '../../core/models/versement.model';
 import { ReceiptModalComponent } from '../../shared/components/receipt-modal/receipt-modal.component';
+import { TranslationService } from '../../core/services/translation.service';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-tresorerie',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ReceiptModalComponent],
+  imports: [CommonModule, FormsModule, RouterModule, ReceiptModalComponent, TranslatePipe],
   templateUrl: './tresorerie.component.html'
 })
 export class TresorerieComponent implements OnInit {
   private readonly versementService = inject(VersementService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  readonly translationService = inject(TranslationService);
 
   // Navigation dans la page
   pageActive: 'SOLDES' | 'HISTORIQUE' | 'COMPTES' = 'SOLDES';

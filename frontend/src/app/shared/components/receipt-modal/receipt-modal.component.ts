@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { Subscription, interval } from 'rxjs';
 import { Versement } from '../../../core/models/versement.model';
 import { VersementService } from '../../../core/services/versement.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-receipt-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './receipt-modal.component.html'
 })
 export class ReceiptModalComponent implements OnInit, OnDestroy {

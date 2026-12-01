@@ -2,13 +2,13 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { VersementService } from '../../core/services/versement.service';
 import { Statistiques } from '../../core/models/versement.model';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-transparence',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   templateUrl: './transparence.component.html'
-})
 })
 export class TransparenceComponent implements OnInit {
   private readonly versementService = inject(VersementService);

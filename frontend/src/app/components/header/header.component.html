@@ -8,30 +8,40 @@
         <div class="flex items-center gap-space-xs">
           <span class="font-serif-sacred font-bold text-[22px] text-primary truncate leading-none">Salve Regina</span>
         </div>
-        <span class="text-[11px] font-semibold text-on-surface-variant truncate tracking-wide">Cotisations &amp; Dons Directs</span>
+        <span class="text-[11px] font-semibold text-on-surface-variant truncate tracking-wide">{{ 'HEADER.SUBTITLE' | t }}</span>
       </div>
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
       <button
         type="button"
-        aria-label="Afficher le QR code pour partager"
-        (click)="ouvrirQrModal()"
-        class="min-h-[38px] px-2.5 sm:px-3 flex items-center gap-1.5 rounded-full text-secondary hover:bg-surface-container active:scale-95 transition-all bg-secondary-fixed/40 border border-secondary/20 text-xs font-semibold"
-        title="Afficher et faire scanner le QR code">
-        <span class="material-symbols-outlined text-[20px]">qr_code_2</span>
-        <span>QR Code</span>
+        [attr.aria-label]="'HEADER.LANG_SWITCH_LABEL' | t"
+        (click)="changerLangue()"
+        class="min-h-[38px] px-2.5 flex items-center gap-1 rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all bg-surface-container-low border border-outline-variant/40 text-xs font-bold cursor-pointer"
+        [title]="'HEADER.LANG_SWITCH_LABEL' | t">
+        <span class="material-symbols-outlined text-[16px] text-primary">translate</span>
+        <span>{{ translationService.lang() === 'fr' ? 'EN' : 'FR' }}</span>
       </button>
 
       <button
         type="button"
-        aria-label="Installer l'application PWA"
+        [attr.aria-label]="'HEADER.QR_TOOLTIP' | t"
+        (click)="ouvrirQrModal()"
+        class="min-h-[38px] px-2.5 sm:px-3 flex items-center gap-1.5 rounded-full text-secondary hover:bg-surface-container active:scale-95 transition-all bg-secondary-fixed/40 border border-secondary/20 text-xs font-semibold cursor-pointer"
+        [title]="'HEADER.QR_TOOLTIP' | t">
+        <span class="material-symbols-outlined text-[20px]">qr_code_2</span>
+        <span class="hidden xs:inline">{{ 'HEADER.QR_CODE' | t }}</span>
+      </button>
+
+      <button
+        type="button"
+        [attr.aria-label]="'HEADER.INSTALL_TOOLTIP' | t"
         (click)="installerPwa()"
-        class="min-h-[38px] px-2.5 sm:px-3 flex items-center gap-1.5 rounded-full text-primary hover:bg-surface-container active:scale-95 transition-all bg-primary-fixed/30 border border-primary/20 text-xs font-semibold"
-        title="Installer sur mon smartphone ou bureau">
+        class="min-h-[38px] px-2.5 sm:px-3 flex items-center gap-1.5 rounded-full text-primary hover:bg-surface-container active:scale-95 transition-all bg-primary-fixed/30 border border-primary/20 text-xs font-semibold cursor-pointer"
+        [title]="'HEADER.INSTALL_TOOLTIP' | t">
         <span class="material-symbols-outlined text-[20px]">install_mobile</span>
-        <span class="hidden sm:inline">Installer l'App</span>
-        <span class="sm:hidden">Installer</span>
+        <span class="hidden sm:inline">{{ 'HEADER.INSTALL_APP' | t }}</span>
+        <span class="sm:hidden">{{ 'HEADER.INSTALL_SHORT' | t }}</span>
       </button>
     </div>
   </div>

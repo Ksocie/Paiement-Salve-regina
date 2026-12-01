@@ -5,23 +5,23 @@
       <span class="material-symbols-outlined text-[18px]">verified_user</span>
       <span class="text-[11px] font-bold uppercase tracking-wider">Gouvernance Sacrée</span>
     </div>
-    <h1 class="font-serif-sacred text-2xl font-bold text-on-surface">Transparence Financière</h1>
-    <p class="text-xs text-on-surface-variant">Visibilité en temps réel sur les fonds collectés et leur usage</p>
+    <h1 class="font-serif-sacred text-2xl font-bold text-on-surface">{{ 'TRANSPARENCY.TITLE' | t }}</h1>
+    <p class="text-xs text-on-surface-variant">{{ 'TRANSPARENCY.SUBTITLE' | t }}</p>
   </div>
 
   <!-- Main KPI Card -->
   <div class="bg-gradient-to-br from-primary to-primary-container text-on-primary-container rounded-2xl p-5 shadow-lg mb-4 flex flex-col gap-3">
-    <span class="text-xs uppercase font-bold tracking-widest text-primary-fixed">Total des Fonds Collectés</span>
+    <span class="text-xs uppercase font-bold tracking-widest text-primary-fixed">{{ 'TRANSPARENCY.TOTAL_COLLECTED' | t }}</span>
     <div class="flex items-baseline gap-2">
       <span class="font-serif-sacred text-4xl font-extrabold text-white">
         {{ (stats?.totalCollecte || 0) | number }}
       </span>
-      <span class="text-base font-bold text-primary-fixed">FCFA</span>
+      <span class="text-base font-bold text-primary-fixed">{{ 'COMMON.FCFA' | t }}</span>
     </div>
 
     <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/20">
       <div class="flex flex-col">
-        <span class="text-[10px] text-white/80 font-medium">Versements Validés</span>
+        <span class="text-[10px] text-white/80 font-medium">{{ 'TRANSPARENCY.VALIDATED_COUNT' | t }}</span>
         <span class="text-lg font-bold text-white">{{ stats?.nombreVersementsValides || 0 }}</span>
       </div>
       <div class="flex flex-col">
@@ -38,7 +38,7 @@
     <div class="flex items-center justify-between">
       <h2 class="font-bold text-sm text-on-surface flex items-center gap-1.5">
         <span class="material-symbols-outlined text-primary text-[18px]">group</span>
-        Contribution par Pupitre
+        {{ 'TRANSPARENCY.BY_PUPITRE' | t }}
       </h2>
       <span class="text-[10px] text-on-surface-variant font-medium">Temps réel</span>
     </div>
