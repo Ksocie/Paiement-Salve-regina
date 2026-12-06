@@ -286,4 +286,9 @@ public class GeniusPayPasserelle implements PasserellePaiementPort {
     public boolean verifierSignatureWebhook(String signature, String rawPayload) {
         return signatureValidator.verifierSignature(signature, rawPayload, webhookSecret);
     }
+
+    @Override
+    public boolean verifierSignatureWebhook(String signature, String timestamp, String rawPayload) {
+        return signatureValidator.verifierSignature(signature, timestamp, rawPayload, webhookSecret);
+    }
 }

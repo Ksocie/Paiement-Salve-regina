@@ -166,8 +166,13 @@ public class VersementService implements
 
     @Override
     public void traiterWebhookGeniusPay(String signature, String payloadBrut) {
-        log.info("Réception webhook GeniusPay");
-        if (!passerellePaiementPort.verifierSignatureWebhook(signature, payloadBrut)) {
+        traiterWebhookGeniusPay(signature, null, payloadBrut);
+    }
+
+    @Override
+    public void traiterWebhookGeniusPay(String signature, String timestamp, String payloadBrut) {
+        log.info("Réception webhook GeniusPay (timestampPresent={})", timestamp != null && !timestamp.isBlank());
+        if (!passerellePaiementPort.verifierSignatureWebhook(signature, timestamp, payloadBrut)) {
             log.warn("Rejet du webhook: signature invalide.");
             throw new MetierException("Signature webhook invalide");
         }

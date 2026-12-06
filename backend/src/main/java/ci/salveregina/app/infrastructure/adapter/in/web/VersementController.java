@@ -280,10 +280,15 @@ public class VersementController {
     @Operation(summary = "Webhook de notification instantanée GeniusPay")
     @PostMapping("/webhook")
     public ResponseEntity<Map<String, Object>> webhookGeniusPay(
-            @RequestHeader(value = "X-GeniusPay-Signature", required = false) String signature,
+            @RequestHeader(value = "X-Webhook-Signature", required = false) String webhookSignature,
+            @RequestHeader(value = "X-Webhook-Timestamp", required = false) String webhookTimestamp,
+            @RequestHeader(value = "X-GeniusPay-Signature", required = false) String legacySignature,
             @RequestBody String rawPayload
     ) {
-        synchroniserUseCase.traiterWebhookGeniusPay(signature, rawPayload);
+        String effectiveSignature = (webhookSignature != null && !webhookSignature.isBlank())
+                ? webhookSignature
+                : legacySignature;
+        synchroniserUseCase.traiterWebhookGeniusPay(effectiveSignature, webhookTimestamp, rawPayload);
         return ResponseEntity.ok(Map.of("status", "success", "message", "Webhook traité avec succès"));
     }
 }

@@ -16,4 +16,8 @@ public interface PasserellePaiementPort {
     Optional<String> verifierStatutPaiement(String referencePasserelle);
 
     boolean verifierSignatureWebhook(String signature, String rawPayload);
+
+    default boolean verifierSignatureWebhook(String signature, String timestamp, String rawPayload) {
+        return verifierSignatureWebhook(signature, rawPayload);
+    }
 }

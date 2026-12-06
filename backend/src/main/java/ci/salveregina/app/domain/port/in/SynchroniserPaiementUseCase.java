@@ -10,4 +10,8 @@ public interface SynchroniserPaiementUseCase {
     Versement verifierEtMettreAJour(String reference);
 
     void traiterWebhookGeniusPay(String signature, String payloadBrut);
+
+    default void traiterWebhookGeniusPay(String signature, String timestamp, String payloadBrut) {
+        traiterWebhookGeniusPay(signature, payloadBrut);
+    }
 }
