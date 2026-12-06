@@ -223,8 +223,12 @@ public class VersementController {
 
         var bilan = decaissementService.calculerBilan();
         var versements = consulterUseCase.listerVersements(null, null, StatutVersement.VALIDE, null, null, null)
-                .stream().map(VersementDto::depuisDomaine).toList();
-        var decaissements = decaissementService.listerDecaissements(null);
+                .stream()
+                .filter(v -> v.getMotif() != MotifVersement.FONDS_SOUTIEN
+                        && (v.getCampagne() == null || !v.getCampagne().toLowerCase().contains("soutien")))
+                .map(VersementDto::depuisDomaine)
+                .toList();
+        var decaissements = decaissementService.listerDecaissements("GENERAL");
 
         byte[] fichierExcel = exportExcelService.genererExportGlobal(bilan, versements, decaissements);
 

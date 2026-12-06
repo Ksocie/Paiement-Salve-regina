@@ -18,6 +18,9 @@ public interface DecaissementJpaRepository extends JpaRepository<DecaissementEnt
     @Query("SELECT COALESCE(SUM(d.montant), 0) FROM DecaissementEntity d WHERE d.typeFonds = :typeFonds")
     BigDecimal sumMontantByTypeFonds(String typeFonds);
 
+    @Query("SELECT COALESCE(SUM(d.montant), 0) FROM DecaissementEntity d WHERE UPPER(d.typeFonds) <> 'FONDS_SOUTIEN'")
+    BigDecimal sumMontantGeneral();
+
     @Query("SELECT COALESCE(SUM(d.montant), 0) FROM DecaissementEntity d")
     BigDecimal sumMontantTotal();
 }

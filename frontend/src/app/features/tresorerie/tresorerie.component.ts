@@ -61,8 +61,9 @@ export class TresorerieComponent implements OnInit {
   readonly dateActuelle = new Date();
   recuSelectionne: Versement | null = null;
 
-  // Export Excel
-  enExportExcel = false;
+  // Export Excel (spinners indépendants)
+  enExportExcelGlobal = false;
+  enExportExcelFonds = false;
 
   // Gestion des Comptes Trésorières (Admin)
   comptesAdmin: CompteTresorier[] = [];
@@ -269,7 +270,7 @@ export class TresorerieComponent implements OnInit {
   get soldeDisponiblePourDecaissement(): number {
     if (!this.bilan) return 0;
     return this.nouveauDecaissementType === 'FONDS_SOUTIEN'
-      ? Math.min(this.bilan.soldeFondsSoutien || 0, this.bilan.soldeGeneral || 0)
+      ? (this.bilan.soldeFondsSoutien || 0)
       : (this.bilan.soldeGeneral || 0);
   }
 
@@ -337,28 +338,28 @@ export class TresorerieComponent implements OnInit {
   // =========================================================================
 
   exporterExcelGlobal(): void {
-    this.enExportExcel = true;
+    this.enExportExcelGlobal = true;
     this.versementService.telechargerExportGlobal().subscribe({
       next: (blob) => {
-        this.enExportExcel = false;
+        this.enExportExcelGlobal = false;
         this.declencherTelechargement(blob, 'Rapport_Tresorerie_SalveRegina.xlsx');
       },
       error: (err) => {
-        this.enExportExcel = false;
+        this.enExportExcelGlobal = false;
         alert('Erreur lors de l\'export Excel : ' + (err?.error?.message || 'Vérifiez votre connexion.'));
       }
     });
   }
 
   exporterExcelFonds(): void {
-    this.enExportExcel = true;
+    this.enExportExcelFonds = true;
     this.versementService.telechargerExportFonds().subscribe({
       next: (blob) => {
-        this.enExportExcel = false;
+        this.enExportExcelFonds = false;
         this.declencherTelechargement(blob, 'Rapport_Fonds_Soutien_SalveRegina.xlsx');
       },
       error: (err) => {
-        this.enExportExcel = false;
+        this.enExportExcelFonds = false;
         alert('Erreur lors de l\'export Excel du Fonds de Soutien : ' + (err?.error?.message || 'Vérifiez votre connexion.'));
       }
     });

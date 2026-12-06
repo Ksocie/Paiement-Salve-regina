@@ -132,14 +132,25 @@
             </p>
           </div>
 
-          <!-- Bouton direct de décaissement sur le solde général -->
-          <button
-            type="button"
-            (click)="ouvrirModalDecaissement('GENERAL')"
-            class="w-full mt-1 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition-all cursor-pointer">
-            <span class="material-symbols-outlined text-[16px]">remove_circle</span>
-            <span>{{ 'TREASURY.DISBURSE_GENERAL' | t }}</span>
-          </button>
+          <!-- Boutons directs : décaissement et export excel sur le solde général -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
+            <button
+              type="button"
+              (click)="ouvrirModalDecaissement('GENERAL')"
+              class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition-all cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">remove_circle</span>
+              <span>{{ 'TREASURY.DISBURSE_GENERAL' | t }}</span>
+            </button>
+            <button
+              type="button"
+              [disabled]="enExportExcelGlobal"
+              (click)="exporterExcelGlobal()"
+              class="w-full py-2 px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border border-emerald-300 font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50">
+              <span *ngIf="enExportExcelGlobal" class="w-3.5 h-3.5 border-2 border-emerald-950 border-t-transparent rounded-full animate-spin"></span>
+              <span class="material-symbols-outlined text-[16px]">table_view</span>
+              <span>{{ 'TREASURY.EXPORT_EXCEL' | t }}</span>
+            </button>
+          </div>
         </div>
 
         <!-- CARTE 2 : FONDS DE SOUTIEN (Présidence & Anciens) -->
@@ -200,10 +211,10 @@
             </button>
             <button
               type="button"
-              [disabled]="enExportExcel"
+              [disabled]="enExportExcelFonds"
               (click)="exporterExcelFonds()"
               class="w-full py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50">
-              <span *ngIf="enExportExcel" class="w-3.5 h-3.5 border-2 border-amber-950 border-t-transparent rounded-full animate-spin"></span>
+              <span *ngIf="enExportExcelFonds" class="w-3.5 h-3.5 border-2 border-amber-950 border-t-transparent rounded-full animate-spin"></span>
               <span class="material-symbols-outlined text-[16px]">table_view</span>
               <span>{{ 'TREASURY.EXPORT_EXCEL' | t }}</span>
             </button>
@@ -222,20 +233,20 @@
         <div class="flex items-center gap-2 flex-wrap">
           <button
             type="button"
-            [disabled]="enExportExcel"
+            [disabled]="enExportExcelGlobal"
             (click)="exporterExcelGlobal()"
             class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer disabled:opacity-50">
-            <span *ngIf="enExportExcel" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+            <span *ngIf="enExportExcelGlobal" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
             <span class="material-symbols-outlined text-[16px]">table_view</span>
             <span>{{ 'TREASURY.EXPORT_GENERAL_XLSX' | t }}</span>
           </button>
 
           <button
             type="button"
-            [disabled]="enExportExcel"
+            [disabled]="enExportExcelFonds"
             (click)="exporterExcelFonds()"
             class="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer disabled:opacity-50">
-            <span *ngIf="enExportExcel" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+            <span *ngIf="enExportExcelFonds" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
             <span class="material-symbols-outlined text-[16px]">table_view</span>
             <span>{{ 'TREASURY.EXPORT_SUPPORT_XLSX' | t }}</span>
           </button>
@@ -459,7 +470,7 @@
 
           <button
             type="button"
-            [disabled]="enExportExcel"
+            [disabled]="enExportExcelGlobal"
             (click)="exporterExcelGlobal()"
             class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs transition-all cursor-pointer disabled:opacity-50">
             <span class="material-symbols-outlined text-[14px]">table_view</span>

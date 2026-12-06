@@ -59,11 +59,11 @@ public class DecaissementService {
                 throw new MetierException("Retrait bloqué : solde insuffisant sur le Fonds de Soutien (disponible : "
                         + bilan.soldeFondsSoutien() + " FCFA, requis avec frais 1% : " + totalDebit + " FCFA).");
             }
-        }
-
-        if (totalDebit.compareTo(bilan.soldeGeneral()) > 0) {
-            throw new MetierException("Retrait bloqué : solde insuffisant sur la Caisse Générale (disponible : "
-                    + bilan.soldeGeneral() + " FCFA, requis avec frais 1% : " + totalDebit + " FCFA).");
+        } else {
+            if (totalDebit.compareTo(bilan.soldeGeneral()) > 0) {
+                throw new MetierException("Retrait bloqué : solde insuffisant sur la Caisse Générale (disponible : "
+                        + bilan.soldeGeneral() + " FCFA, requis avec frais 1% : " + totalDebit + " FCFA).");
+            }
         }
 
         String ref = "DEC-" + Year.now().getValue() + "-" + (100000 + random.nextInt(900000));
@@ -116,23 +116,25 @@ public class DecaissementService {
         for (var v : tousVersementsValides) {
             BigDecimal m = v.getMontant() != null ? v.getMontant() : BigDecimal.ZERO;
             BigDecimal fraisDepot = calculerFraisDepot(m);
-            totalCollecteGeneral = totalCollecteGeneral.add(m);
-            totalFraisDepotGeneral = totalFraisDepotGeneral.add(fraisDepot);
-            if (v.getMotif() == MotifVersement.FONDS_SOUTIEN
-                    || (v.getCampagne() != null && v.getCampagne().toLowerCase().contains("soutien"))) {
+            boolean estFondsSoutien = v.getMotif() == MotifVersement.FONDS_SOUTIEN
+                    || (v.getCampagne() != null && v.getCampagne().toLowerCase().contains("soutien"));
+            if (estFondsSoutien) {
                 totalCollecteFondsSoutien = totalCollecteFondsSoutien.add(m);
                 totalFraisDepotFondsSoutien = totalFraisDepotFondsSoutien.add(fraisDepot);
+            } else {
+                totalCollecteGeneral = totalCollecteGeneral.add(m);
+                totalFraisDepotGeneral = totalFraisDepotGeneral.add(fraisDepot);
             }
         }
 
-        BigDecimal totalDecaisseTotal = decaissementRepo.sumMontantTotal();
-        BigDecimal totalFraisRetraitGeneral = calculerFraisRetrait(totalDecaisseTotal);
+        BigDecimal totalDecaisseGeneral = decaissementRepo.sumMontantGeneral();
+        BigDecimal totalFraisRetraitGeneral = calculerFraisRetrait(totalDecaisseGeneral);
         BigDecimal totalDecaisseFondsSoutien = decaissementRepo.sumMontantByTypeFonds("FONDS_SOUTIEN");
         BigDecimal totalFraisRetraitFondsSoutien = calculerFraisRetrait(totalDecaisseFondsSoutien);
 
         BigDecimal soldeGeneral = totalCollecteGeneral
                 .subtract(totalFraisDepotGeneral)
-                .subtract(totalDecaisseTotal)
+                .subtract(totalDecaisseGeneral)
                 .subtract(totalFraisRetraitGeneral);
         BigDecimal soldeFondsSoutien = totalCollecteFondsSoutien
                 .subtract(totalFraisDepotFondsSoutien)
@@ -142,7 +144,7 @@ public class DecaissementService {
         return new BilanTresorerieDto(
                 totalCollecteGeneral,
                 totalFraisDepotGeneral,
-                totalDecaisseTotal,
+                totalDecaisseGeneral,
                 totalFraisRetraitGeneral,
                 soldeGeneral,
                 totalCollecteFondsSoutien,

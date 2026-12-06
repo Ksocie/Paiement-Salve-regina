@@ -51,7 +51,7 @@ class DecaissementServiceTest {
 
         when(versementPersistencePort.rechercher(null, null, StatutVersement.VALIDE, null, null, null))
                 .thenReturn(List.of(versement));
-        when(decaissementRepo.sumMontantTotal()).thenReturn(BigDecimal.ZERO);
+        when(decaissementRepo.sumMontantGeneral()).thenReturn(BigDecimal.ZERO);
         when(decaissementRepo.sumMontantByTypeFonds("FONDS_SOUTIEN")).thenReturn(BigDecimal.ZERO);
 
         BilanTresorerieDto bilan = decaissementService.calculerBilan();
@@ -59,11 +59,12 @@ class DecaissementServiceTest {
         assertThat(bilan.totalCollecteGeneral()).isEqualByComparingTo("200");
         assertThat(bilan.totalFraisDepotGeneral()).isEqualByComparingTo("105");
         assertThat(bilan.soldeGeneral()).isEqualByComparingTo("95");
+        assertThat(bilan.soldeFondsSoutien()).isEqualByComparingTo("0");
     }
 
     @Test
-    @DisplayName("Retrait de 1000 FCFA : applique 1% de frais (10 F) -> 1010 FCFA débités du solde")
-    void doitAppliquer1PourcentSurRetraitDe1000Fcfa() {
+    @DisplayName("Fonds de soutien séparé du Solde Général + retrait 1000 FCFA avec 1% frais")
+    void doitSeparerFondsSoutienEtAppliquer1PourcentSurRetrait() {
         assertThat(decaissementService.calculerFraisRetrait(new BigDecimal("1000"))).isEqualByComparingTo("10");
 
         Versement versement = Versement.builder()
@@ -77,16 +78,19 @@ class DecaissementServiceTest {
 
         when(versementPersistencePort.rechercher(null, null, StatutVersement.VALIDE, null, null, null))
                 .thenReturn(List.of(versement));
-        when(decaissementRepo.sumMontantTotal()).thenReturn(new BigDecimal("1000"));
+        when(decaissementRepo.sumMontantGeneral()).thenReturn(BigDecimal.ZERO);
         when(decaissementRepo.sumMontantByTypeFonds("FONDS_SOUTIEN")).thenReturn(new BigDecimal("1000"));
 
         BilanTresorerieDto bilan = decaissementService.calculerBilan();
 
+        // Le dépôt Fonds de soutien ne doit PAS créditer le Solde Général
+        assertThat(bilan.totalCollecteGeneral()).isEqualByComparingTo("0");
+        assertThat(bilan.soldeGeneral()).isEqualByComparingTo("0");
+
         // 2200 - 155 (frais dépôt) = 2045 net ; retrait 1000 + 10 (1% frais) = 1010 -> solde = 1035
-        assertThat(bilan.totalFraisDepotGeneral()).isEqualByComparingTo("155");
-        assertThat(bilan.totalDecaisseGeneral()).isEqualByComparingTo("1000");
-        assertThat(bilan.totalFraisRetraitGeneral()).isEqualByComparingTo("10");
-        assertThat(bilan.soldeGeneral()).isEqualByComparingTo("1035");
+        assertThat(bilan.totalFraisDepotFondsSoutien()).isEqualByComparingTo("155");
+        assertThat(bilan.totalDecaisseFondsSoutien()).isEqualByComparingTo("1000");
+        assertThat(bilan.totalFraisRetraitFondsSoutien()).isEqualByComparingTo("10");
         assertThat(bilan.soldeFondsSoutien()).isEqualByComparingTo("1035");
     }
 
@@ -104,7 +108,7 @@ class DecaissementServiceTest {
 
         when(versementPersistencePort.rechercher(null, null, StatutVersement.VALIDE, null, null, null))
                 .thenReturn(List.of(versement));
-        when(decaissementRepo.sumMontantTotal()).thenReturn(BigDecimal.ZERO);
+        when(decaissementRepo.sumMontantGeneral()).thenReturn(BigDecimal.ZERO);
         when(decaissementRepo.sumMontantByTypeFonds("FONDS_SOUTIEN")).thenReturn(BigDecimal.ZERO);
 
         CreerDecaissementDto dto = new CreerDecaissementDto("GENERAL", new BigDecimal("100"), "Achat", "Bénéficiaire", "Admin");
@@ -129,7 +133,7 @@ class DecaissementServiceTest {
 
         when(versementPersistencePort.rechercher(null, null, StatutVersement.VALIDE, null, null, null))
                 .thenReturn(List.of(versement));
-        when(decaissementRepo.sumMontantTotal()).thenReturn(BigDecimal.ZERO);
+        when(decaissementRepo.sumMontantGeneral()).thenReturn(BigDecimal.ZERO);
         when(decaissementRepo.sumMontantByTypeFonds("FONDS_SOUTIEN")).thenReturn(BigDecimal.ZERO);
 
         CreerDecaissementDto dto = new CreerDecaissementDto("FONDS_SOUTIEN", new BigDecimal("100"), "Aide", "Choriste", "Admin");
