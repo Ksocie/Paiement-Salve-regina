@@ -27,6 +27,9 @@ export class AccueilComponent implements OnInit {
   enCours = false;
   recuAffiche: Versement | null = null;
   numeroInvalide = false;
+  afficherPopupConfirmationFrais = false;
+  montantTotalAvecFrais = 0;
+  private payloadEnAttente: CreerVersementDto | null = null;
 
   ngOnInit(): void {
     this.chargerRubriquesOptions();
@@ -304,16 +307,32 @@ export class AccueilComponent implements OnInit {
       detailCommentaire = 'Contribution au Fonds de soutien';
     }
 
-    const payload: CreerVersementDto = {
+    this.montantTotalAvecFrais = Math.round(montantFinal * 1.01);
+
+    this.payloadEnAttente = {
       nomDonateur: nom,
       telephone: tel,
       pupitre: this.pupitreSelectionne,
       motif: this.motifSelectionne,
       campagne: libelleCampagne,
-      montant: montantFinal,
+      montant: this.montantTotalAvecFrais,
       operateur: this.operateurSelectionne,
       commentaire: detailCommentaire
     };
+
+    this.afficherPopupConfirmationFrais = true;
+  }
+
+  annulerConfirmationFrais(): void {
+    this.afficherPopupConfirmationFrais = false;
+    this.payloadEnAttente = null;
+  }
+
+  confirmerEtPayer(): void {
+    if (!this.payloadEnAttente) return;
+    const payload = this.payloadEnAttente;
+    this.afficherPopupConfirmationFrais = false;
+    this.payloadEnAttente = null;
 
     this.enCours = true;
     this.versementService.creerVersement(payload).subscribe({

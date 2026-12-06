@@ -111,7 +111,11 @@ export const EN_TRANSLATIONS: { [K in keyof TranslationSchema]: { [P in keyof Tr
     SUBMIT_PAYMENT: 'Confirm Payment',
     PROCESSING: 'Initializing payment...',
     SECURE_PAYMENT_NOTE: 'Secure payment • Mobile Money (Wave, Orange, MTN, Moov)',
-    TREASURY_BOARD_LINK: 'Treasury & Board Area'
+    TREASURY_BOARD_LINK: 'Treasury & Board Area',
+    FEE_MODAL_TITLE: 'Payment Confirmation',
+    FEE_MODAL_MESSAGE: 'Since the 1% fee is mandatory, a total amount of {{total}} FCFA will be debited from your account.',
+    FEE_MODAL_NO: 'No',
+    FEE_MODAL_YES: 'Yes, proceed'
   },
   COTISATIONS: {
     TITLE: 'Dues & Deposits',

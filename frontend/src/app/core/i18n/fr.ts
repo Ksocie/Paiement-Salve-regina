@@ -109,7 +109,11 @@ export const FR_TRANSLATIONS = {
     SUBMIT_PAYMENT: 'Valider le versement',
     PROCESSING: 'Initiation du versement...',
     SECURE_PAYMENT_NOTE: 'Paiement sécurisé • Mobile Money (Wave, Orange, MTN, Moov)',
-    TREASURY_BOARD_LINK: 'Espace Trésorier & Bureau'
+    TREASURY_BOARD_LINK: 'Espace Trésorier & Bureau',
+    FEE_MODAL_TITLE: 'Confirmation du paiement',
+    FEE_MODAL_MESSAGE: 'Les frais de 1 % étant obligatoires, un montant total de {{total}} FCFA vous sera débité.',
+    FEE_MODAL_NO: 'Non',
+    FEE_MODAL_YES: 'Oui, continuer'
   },
   COTISATIONS: {
     TITLE: 'Cotisations & Dépôts',
