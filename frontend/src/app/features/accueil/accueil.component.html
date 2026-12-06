@@ -363,30 +363,25 @@
               [ngClass]="operateurSelectionne === 'WAVE' ? 'border-2 border-secondary bg-secondary-fixed/30 shadow-sm' : 'bg-surface-container-low border border-transparent'"
               class="flex flex-col items-center justify-center p-2 rounded-xl cursor-pointer hover:bg-secondary-fixed/20 transition-all text-center">
               <span class="text-xs font-extrabold text-secondary">Wave</span>
+              <span class="text-[9px] text-outline font-medium">1%</span>
             </div>
 
             <div
-              (click)="selectionnerOperateur('ORANGE_MONEY')"
-              [ngClass]="operateurSelectionne === 'ORANGE_MONEY' ? 'border-2 border-primary bg-primary-fixed/30 shadow-sm' : 'bg-surface-container-low border border-transparent'"
-              class="flex flex-col items-center justify-center p-2 rounded-xl cursor-pointer hover:bg-primary-fixed/20 transition-all text-center">
-              <span class="text-xs font-extrabold text-orange-600">Orange</span>
-              <span class="text-[9px] text-outline font-medium">Money</span>
+              class="flex flex-col items-center justify-center p-2 rounded-xl bg-zinc-100 border border-zinc-200 text-center grayscale opacity-50 pointer-events-none select-none">
+              <span class="text-xs font-extrabold text-zinc-600">Orange</span>
+              <span class="text-[9px] text-zinc-500 font-medium">Money</span>
             </div>
 
             <div
-              (click)="selectionnerOperateur('MTN_MOMO')"
-              [ngClass]="operateurSelectionne === 'MTN_MOMO' ? 'border-2 border-yellow-600 bg-yellow-50 shadow-sm' : 'bg-surface-container-low border border-transparent'"
-              class="flex flex-col items-center justify-center p-2 rounded-xl cursor-pointer hover:bg-yellow-50 transition-all text-center">
-              <span class="text-xs font-extrabold text-yellow-700">MTN</span>
-              <span class="text-[9px] text-outline font-medium">MoMo</span>
+              class="flex flex-col items-center justify-center p-2 rounded-xl bg-zinc-100 border border-zinc-200 text-center grayscale opacity-50 pointer-events-none select-none">
+              <span class="text-xs font-extrabold text-zinc-600">MTN</span>
+              <span class="text-[9px] text-zinc-500 font-medium">MoMo</span>
             </div>
 
             <div
-              (click)="selectionnerOperateur('MOOV_MONEY')"
-              [ngClass]="operateurSelectionne === 'MOOV_MONEY' ? 'border-2 border-blue-600 bg-blue-50 shadow-sm' : 'bg-surface-container-low border border-transparent'"
-              class="flex flex-col items-center justify-center p-2 rounded-xl cursor-pointer hover:bg-blue-50 transition-all text-center">
-              <span class="text-xs font-extrabold text-blue-700">Moov</span>
-              <span class="text-[9px] text-outline font-medium">Money</span>
+              class="flex flex-col items-center justify-center p-2 rounded-xl bg-zinc-100 border border-zinc-200 text-center grayscale opacity-50 pointer-events-none select-none">
+              <span class="text-xs font-extrabold text-zinc-600">Moov</span>
+              <span class="text-[9px] text-zinc-500 font-medium">Money</span>
             </div>
           </div>
         </div>
