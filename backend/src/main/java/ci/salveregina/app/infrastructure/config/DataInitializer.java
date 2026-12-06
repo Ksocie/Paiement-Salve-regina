@@ -32,6 +32,13 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        // Supprimer d'éventuelles contraintes CHECK obsolètes créées par Hibernate lors des versions précédentes
+        executerSansEchec("ALTER TABLE versements DROP CONSTRAINT IF EXISTS versements_motif_check");
+        executerSansEchec("ALTER TABLE versements DROP CONSTRAINT IF EXISTS versements_statut_check");
+        executerSansEchec("ALTER TABLE versements DROP CONSTRAINT IF EXISTS versements_pupitre_check");
+        executerSansEchec("ALTER TABLE versements DROP CONSTRAINT IF EXISTS versements_operateur_check");
+        executerSansEchec("ALTER TABLE campagnes_motifs DROP CONSTRAINT IF EXISTS campagnes_motifs_type_motif_check");
+
         try {
             jdbcTemplate.execute("ALTER TABLE versements ADD COLUMN IF NOT EXISTS annee integer DEFAULT 2026");
             jdbcTemplate.execute("ALTER TABLE versements ADD COLUMN IF NOT EXISTS campagne varchar(120)");
@@ -59,6 +66,14 @@ public class DataInitializer implements CommandLineRunner {
             log.warn("Note sur l'initialisation des données: {}", e.getMessage());
         }
         log.info("Démarrage du système avec Spring Security & JWT. Prêt pour les transactions réelles.");
+    }
+
+    private void executerSansEchec(String sql) {
+        try {
+            jdbcTemplate.execute(sql);
+        } catch (Exception e) {
+            log.debug("SQL ignoré ({}): {}", sql, e.getMessage());
+        }
     }
 
     private void initialiserComptes() {
