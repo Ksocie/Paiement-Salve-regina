@@ -18,5 +18,10 @@ public record CreerDecaissementDto(
         String motif,
 
         String beneficiaire,
-        String auteur
-) {}
+        String auteur,
+        String rubrique
+) {
+    public CreerDecaissementDto(String typeFonds, BigDecimal montant, String motif, String beneficiaire, String auteur) {
+        this(typeFonds, montant, motif, beneficiaire, auteur, null);
+    }
+}

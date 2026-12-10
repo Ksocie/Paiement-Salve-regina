@@ -72,6 +72,7 @@ public class DecaissementService {
                 .typeFonds(typeFonds)
                 .montant(dto.montant())
                 .motif(dto.motif())
+                .rubrique(dto.rubrique())
                 .beneficiaire(dto.beneficiaire())
                 .auteur(dto.auteur())
                 .dateCreation(Instant.now())

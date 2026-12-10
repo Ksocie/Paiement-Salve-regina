@@ -305,6 +305,9 @@
                         [ngClass]="d.typeFonds === 'FONDS_SOUTIEN' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'">
                     {{ d.typeFonds === 'FONDS_SOUTIEN' ? 'Fonds de soutien' : 'Caisse générale' }}
                   </span>
+                  <span *ngIf="d.rubrique" class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface font-semibold">
+                    {{ translationService.tMotif(d.rubrique, d.rubrique) }}
+                  </span>
                   <span *ngIf="d.beneficiaire">• Bénéficiaire: <b>{{ d.beneficiaire }}</b></span>
                   <span *ngIf="d.auteur">• Par: {{ d.auteur }}</span>
                   <span>• {{ d.dateCreation | date:'dd/MM/yyyy HH:mm' }}</span>
@@ -320,7 +323,7 @@
               <button
                 *ngIf="d.id"
                 type="button"
-                (click)="supprimerDecaissement(d.id)"
+                (click)="demanderSuppressionDecaissement(d)"
                 class="w-7 h-7 rounded-lg text-outline hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer"
                 title="Supprimer le décaissement">
                 <span class="material-symbols-outlined text-[16px]">delete</span>
@@ -672,6 +675,19 @@
         </div>
       </div>
 
+      <!-- Rubrique de paiement -->
+      <div class="flex flex-col gap-1">
+        <label class="text-[11px] font-semibold text-on-surface" for="decaissement-rubrique">{{ 'TREASURY.PAYMENT_CATEGORY' | t }}</label>
+        <select
+          id="decaissement-rubrique"
+          [(ngModel)]="nouveauDecaissementRubrique"
+          class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs font-semibold text-on-surface border border-outline-variant/40 focus:border-rose-600 focus:outline-none">
+          <option *ngFor="let m of motifsPredefinis" [value]="m.code">
+            {{ translationService.tMotif(m.code, m.libelle) }}
+          </option>
+        </select>
+      </div>
+
       <!-- Montant -->
       <div class="flex flex-col gap-1">
         <label class="text-[11px] font-semibold text-on-surface">{{ 'TREASURY.AMOUNT_REQUIRED' | t }}</label>
@@ -713,14 +729,16 @@
           class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs text-on-surface border border-outline-variant/40 focus:border-rose-600 focus:outline-none">
       </div>
 
-      <!-- Auteur -->
+      <!-- Auteur (grisé / lecture seule pour Admin et Trésorière) -->
       <div class="flex flex-col gap-1">
         <label class="text-[11px] font-semibold text-on-surface">{{ 'TREASURY.AUTHOR' | t }}</label>
         <input
           type="text"
           [(ngModel)]="nouveauDecaissementAuteur"
           [placeholder]="'TREASURY.AUTHOR_PLACEHOLDER' | t"
-          class="w-full px-3 py-2 bg-surface-container-low rounded-xl text-xs text-on-surface border border-outline-variant/40 focus:border-rose-600 focus:outline-none">
+          readonly
+          disabled
+          class="w-full px-3 py-2 bg-surface-container text-on-surface-variant rounded-xl text-xs font-semibold border border-outline-variant/30 cursor-not-allowed opacity-75">
       </div>
 
       <div *ngIf="erreurDecaissement" class="p-2.5 rounded-xl bg-rose-50 text-rose-800 text-xs font-semibold flex items-center gap-1.5">
@@ -742,6 +760,42 @@
           class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md flex items-center gap-1.5 disabled:opacity-50 cursor-pointer">
           <span *ngIf="chargementDecaissement" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
           <span>{{ 'TREASURY.CONFIRM_WITHDRAWAL' | t }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL : CONFIRMATION SUPPRESSION DÉCAISSEMENT                       -->
+  <!-- =================================================================== -->
+  <div *ngIf="decaissementASupprimer" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-rose-200 flex flex-col gap-3.5 animate-scaleUp">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">delete_forever</span>
+        </div>
+        <h3 class="font-serif-sacred text-base font-bold text-on-surface">{{ 'TREASURY.DELETE_MODAL_TITLE' | t }}</h3>
+      </div>
+
+      <p class="text-xs text-on-surface-variant leading-relaxed">
+        {{ 'TREASURY.DELETE_MODAL_MESSAGE' | t:{ motif: decaissementASupprimer.motif || '', montant: (decaissementASupprimer.montant | number) || '0' } }}
+      </p>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-outline-variant/20">
+        <button
+          type="button"
+          [disabled]="chargementSuppression"
+          (click)="annulerSuppressionDecaissement()"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold text-on-surface-variant bg-surface-container hover:bg-surface-container-high cursor-pointer disabled:opacity-50">
+          {{ 'COMMON.CANCEL' | t }}
+        </button>
+        <button
+          type="button"
+          [disabled]="chargementSuppression"
+          (click)="confirmerSuppressionDecaissement()"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md flex items-center gap-1.5 disabled:opacity-50 cursor-pointer">
+          <span *ngIf="chargementSuppression" class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          <span>{{ 'TREASURY.DELETE_CONFIRM_BTN' | t }}</span>
         </button>
       </div>
     </div>

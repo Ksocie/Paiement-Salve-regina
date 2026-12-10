@@ -51,12 +51,17 @@ export class TresorerieComponent implements OnInit {
   // Modal décaissement
   afficherModalDecaissement = false;
   nouveauDecaissementType: TypeCompteFonds = 'GENERAL';
+  nouveauDecaissementRubrique = 'COTISATION';
   nouveauDecaissementMontant: number | null = null;
   nouveauDecaissementMotif = '';
   nouveauDecaissementBeneficiaire = '';
   nouveauDecaissementAuteur = '';
   chargementDecaissement = false;
   erreurDecaissement = '';
+
+  // Modal confirmation suppression décaissement
+  decaissementASupprimer: Decaissement | null = null;
+  chargementSuppression = false;
 
   readonly dateActuelle = new Date();
   recuSelectionne: Versement | null = null;
@@ -259,6 +264,7 @@ export class TresorerieComponent implements OnInit {
 
   ouvrirModalDecaissement(typeFonds: TypeCompteFonds = 'GENERAL'): void {
     this.nouveauDecaissementType = typeFonds;
+    this.nouveauDecaissementRubrique = typeFonds === 'FONDS_SOUTIEN' ? 'FONDS_SOUTIEN' : 'COTISATION';
     this.nouveauDecaissementMontant = null;
     this.nouveauDecaissementMotif = '';
     this.nouveauDecaissementBeneficiaire = '';
@@ -303,6 +309,7 @@ export class TresorerieComponent implements OnInit {
       typeFonds: this.nouveauDecaissementType,
       montant: mnt,
       motif: motif,
+      rubrique: this.nouveauDecaissementRubrique,
       beneficiaire: this.nouveauDecaissementBeneficiaire.trim() || undefined,
       auteur: this.nouveauDecaissementAuteur.trim() || this.nomConnecte
     };
@@ -323,13 +330,29 @@ export class TresorerieComponent implements OnInit {
     });
   }
 
-  supprimerDecaissement(id: number): void {
-    if (!confirm('Confirmez-vous la suppression de ce décaissement ?')) {
-      return;
-    }
+  demanderSuppressionDecaissement(d: Decaissement): void {
+    this.decaissementASupprimer = d;
+  }
+
+  annulerSuppressionDecaissement(): void {
+    if (this.chargementSuppression) return;
+    this.decaissementASupprimer = null;
+  }
+
+  confirmerSuppressionDecaissement(): void {
+    const id = this.decaissementASupprimer?.id;
+    if (!id) return;
+    this.chargementSuppression = true;
     this.versementService.supprimerDecaissement(id).subscribe({
-      next: () => this.chargerDonnees(),
-      error: (e) => alert('Erreur lors de la suppression: ' + (e?.error?.message || e.message))
+      next: () => {
+        this.chargementSuppression = false;
+        this.decaissementASupprimer = null;
+        this.chargerDonnees();
+      },
+      error: (e) => {
+        this.chargementSuppression = false;
+        alert('Erreur lors de la suppression: ' + (e?.error?.message || e.message));
+      }
     });
   }
 

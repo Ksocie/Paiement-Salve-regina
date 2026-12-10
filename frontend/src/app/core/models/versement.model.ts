@@ -15,6 +15,7 @@ export interface Decaissement {
   typeFondsLibelle?: string;
   montant: number;
   motif: string;
+  rubrique?: string;
   beneficiaire?: string;
   auteur?: string;
   dateCreation: string;
@@ -24,6 +25,7 @@ export interface CreerDecaissementDto {
   typeFonds: TypeCompteFonds;
   montant: number;
   motif: string;
+  rubrique?: string;
   beneficiaire?: string;
   auteur?: string;
 }

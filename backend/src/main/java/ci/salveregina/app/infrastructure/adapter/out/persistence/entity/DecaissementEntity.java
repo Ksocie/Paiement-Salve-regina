@@ -31,6 +31,9 @@ public class DecaissementEntity {
     @Column(nullable = false, length = 255)
     private String motif;
 
+    @Column(length = 60)
+    private String rubrique;
+
     @Column(length = 120)
     private String beneficiaire;
 

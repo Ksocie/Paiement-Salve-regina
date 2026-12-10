@@ -14,8 +14,23 @@ public record DecaissementDto(
         String motif,
         String beneficiaire,
         String auteur,
-        Instant dateCreation
+        Instant dateCreation,
+        String rubrique
 ) {
+    public DecaissementDto(
+            Long id,
+            String reference,
+            String typeFonds,
+            String typeFondsLibelle,
+            BigDecimal montant,
+            String motif,
+            String beneficiaire,
+            String auteur,
+            Instant dateCreation
+    ) {
+        this(id, reference, typeFonds, typeFondsLibelle, montant, motif, beneficiaire, auteur, dateCreation, null);
+    }
+
     public static DecaissementDto depuisEntity(DecaissementEntity e) {
         String libelle = "Caisse Générale";
         if ("FONDS_SOUTIEN".equalsIgnoreCase(e.getTypeFonds())) {
@@ -30,7 +45,8 @@ public record DecaissementDto(
                 e.getMotif(),
                 e.getBeneficiaire(),
                 e.getAuteur(),
-                e.getDateCreation()
+                e.getDateCreation(),
+                e.getRubrique()
         );
     }
 }
