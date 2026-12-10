@@ -161,8 +161,39 @@ export class ReceiptModalComponent implements OnInit, OnDestroy {
         return reject(new Error('Aucun versement'));
       }
       const v = this.versement;
-      const width = 720;
-      const height = 860;
+      const isEn = this.translationService.lang() === 'en';
+      const estValide = v.statut === 'VALIDE';
+
+      // Préparer les lignes dynamiques d'abord pour calculer la hauteur exacte (aucun vide)
+      const dateText = v.dateCreation ? new Date(v.dateCreation).toLocaleString(isEn ? 'en-GB' : 'fr-FR', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      }) : '—';
+
+      type LedgerRow = { label: string; val: string; type?: 'bold' | 'pupitre' | 'italic' | 'operator' | 'mono' | 'normal' };
+      const lignes: LedgerRow[] = [
+        { label: this.translationService.t('RECEIPT.DONOR'), val: v.nomDonateur || (isEn ? 'Anonymous' : 'Anonyme'), type: 'bold' },
+        { label: this.translationService.t('RECEIPT.PUPITRE'), val: v.pupitreLibelle || v.pupitre || 'Choriste', type: 'pupitre' },
+        { label: this.translationService.t('RECEIPT.CATEGORY'), val: v.rubriqueLibelle || v.rubrique || v.motifLibelle || v.motif || 'Cotisation', type: 'bold' }
+      ];
+
+      if (v.campagne && v.campagne !== (v.rubriqueLibelle || v.motifLibelle)) {
+        lignes.push({ label: isEn ? 'Details / Reason' : 'Précision / Motif', val: v.campagne, type: 'normal' });
+      }
+
+      if (v.commentaire && !v.commentaire.startsWith('Versement ')) {
+        lignes.push({ label: isEn ? 'Comment' : 'Commentaire', val: v.commentaire, type: 'italic' });
+      }
+
+      lignes.push({ label: this.translationService.t('RECEIPT.OPERATOR'), val: v.operateurLibelle || v.operateur || 'Mobile Money', type: 'operator' });
+      lignes.push({ label: this.translationService.t('RECEIPT.DATE'), val: dateText, type: 'mono' });
+
+      const width = 560;
+      const padX = 36;
+      const headerHeight = 212;
+      const heroHeight = 104;
+      const rowHeight = 46;
+      const footerHeight = 62;
+      const height = headerHeight + heroHeight + 24 + (lignes.length * rowHeight) + footerHeight;
 
       const canvas = document.createElement('canvas');
       canvas.width = width;
@@ -172,166 +203,251 @@ export class ReceiptModalComponent implements OnInit, OnDestroy {
         return reject(new Error('Contexte Canvas inaccessible'));
       }
 
-      const textColor = '#1F2937'; // Couleur unique sobre pour tout le texte du reçu
-      const isEn = this.translationService.lang() === 'en';
+      // Palette exacte de la maquette
+      const ink = '#171C26';
+      const inkMuted = '#5E6675';
+      const crimson = '#6D1D2A';
+      const gold = '#B38B45';
+      const goldSoft = '#D8C292';
+      const alabaster = '#FCFBF8';
+      const alabasterWarm = '#F5F0E6';
+      const borderWarm = '#E6DEC8';
 
-      // 1. Fond chaud crème / parchemin (moins blanc / moins pâle)
-      ctx.fillStyle = '#EFE8D8';
+      // 1. Fond Alabaster avec bords arrondis et bordure chaude
+      ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      this.dessinerRectArrondi(ctx, 1, 1, width - 2, height - 2, 20);
+      ctx.clip();
+
+      ctx.fillStyle = alabaster;
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Bordure simple sobre
-      ctx.strokeStyle = '#B8AD99';
-      ctx.lineWidth = 2;
-      this.dessinerRectArrondi(ctx, 16, 16, width - 32, height - 32, 16);
+      // Barre supérieure dégradée Crimson -> Gold -> Crimson
+      const topGrad = ctx.createLinearGradient(0, 0, width, 0);
+      topGrad.addColorStop(0, crimson);
+      topGrad.addColorStop(0.5, gold);
+      topGrad.addColorStop(1, crimson);
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(0, 0, width, 7);
+
+      // 2. Monogramme circulaire "SR" (sans croix)
+      const cx = width / 2;
+      ctx.beginPath();
+      ctx.arc(cx, 54, 24, 0, Math.PI * 2);
+      ctx.fillStyle = alabasterWarm;
+      ctx.fill();
+      ctx.strokeStyle = goldSoft;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // 3. En-tête : Croix, Nom et Devise (couleur unique)
       ctx.textAlign = 'center';
-      ctx.fillStyle = textColor;
+      ctx.fillStyle = crimson;
+      ctx.font = 'italic bold 19px Georgia, "Times New Roman", serif';
+      ctx.fillText('SR', cx, 61);
 
-      ctx.font = 'bold 22px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('✟', width / 2, 58);
+      // Titre & Devise (sans Paroisse Saint-Jean d'Abidjan)
+      ctx.fillStyle = ink;
+      ctx.font = 'bold 26px Georgia, "Times New Roman", serif';
+      ctx.fillText(isEn ? 'SALVE REGINA CHOIR' : 'CHORALE SALVE REGINA', cx, 106);
 
-      ctx.font = 'bold 28px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(isEn ? 'SALVE REGINA CHOIR' : 'CHORALE SALVE REGINA', width / 2, 95);
+      ctx.fillStyle = gold;
+      ctx.font = 'italic 16px Georgia, "Times New Roman", serif';
+      ctx.fillText('« Qui bene cantat, bis orat »', cx, 130);
 
-      ctx.font = 'italic 14px "Segoe UI", Arial, sans-serif';
-      ctx.fillText('« Qui bene cantat, bis orat » • Paroisse Saint-Jean d\'Abidjan', width / 2, 120);
-
-      // Badge Statut sobre (même couleur de texte)
-      const estValide = v.statut === 'VALIDE';
+      // 3. Pilule Statut avec icône vectorielle dessinée (pas de caractère Unicode carré)
       const badgeText = estValide
-        ? (isEn ? '✔ OFFICIAL RECEIPT • VALIDATED' : '✔ REÇU NUMÉRIQUE OFFICIEL • VALIDÉ')
-        : (isEn ? '⏳ PAYMENT PENDING' : '⏳ PAIEMENT EN ATTENTE');
-      const badgeY = 142;
-      const badgeW = 350;
-      const badgeH = 32;
-      const badgeX = (width - badgeW) / 2;
+        ? (isEn ? 'OFFICIAL DIGITAL RECEIPT · VALIDATED' : 'REÇU NUMÉRIQUE OFFICIEL · VALIDÉ')
+        : (isEn ? 'PAYMENT PENDING' : 'PAIEMENT EN ATTENTE');
+      ctx.font = 'bold 10.5px "Segoe UI", Arial, sans-serif';
+      const textW = ctx.measureText(badgeText).width;
+      const badgeW = textW + 44;
+      const badgeH = 28;
+      const badgeX = cx - badgeW / 2;
+      const badgeY = 148;
 
-      ctx.fillStyle = '#E3DAC6';
-      this.dessinerRectArrondi(ctx, badgeX, badgeY, badgeW, badgeH, 16);
+      ctx.fillStyle = estValide ? '#ECFDF5' : '#FEF3C7';
+      this.dessinerRectArrondi(ctx, badgeX, badgeY, badgeW, badgeH, 14);
       ctx.fill();
-
-      ctx.strokeStyle = '#B8AD99';
-      ctx.lineWidth = 1.5;
-      this.dessinerRectArrondi(ctx, badgeX, badgeY, badgeW, badgeH, 16);
+      ctx.strokeStyle = estValide ? '#A7F3D0' : '#FCD34D';
+      ctx.lineWidth = 1.2;
+      this.dessinerRectArrondi(ctx, badgeX, badgeY, badgeW, badgeH, 14);
       ctx.stroke();
 
-      ctx.fillStyle = textColor;
-      ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(badgeText, width / 2, badgeY + 21);
-
-      // 4. Carte intérieure de détail
-      const cardX = 40;
-      const cardY = 195;
-      const cardW = width - 80;
-      const cardH = 625;
-
-      ctx.fillStyle = '#FAF6EC';
-      this.dessinerRectArrondi(ctx, cardX, cardY, cardW, cardH, 16);
+      // Icône check vectorielle
+      const iconX = badgeX + 17;
+      const iconY = badgeY + badgeH / 2;
+      ctx.beginPath();
+      ctx.arc(iconX, iconY, 7, 0, Math.PI * 2);
+      ctx.fillStyle = estValide ? '#059669' : '#D97706';
       ctx.fill();
+      if (estValide) {
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(iconX - 3.2, iconY + 0.2);
+        ctx.lineTo(iconX - 0.8, iconY + 2.6);
+        ctx.lineTo(iconX + 3.5, iconY - 2.3);
+        ctx.stroke();
+      }
 
-      ctx.strokeStyle = '#CFC5B1';
-      ctx.lineWidth = 1.5;
-      this.dessinerRectArrondi(ctx, cardX, cardY, cardW, cardH, 16);
-      ctx.stroke();
-
-      // Référence Versement (haut de carte)
-      ctx.fillStyle = textColor;
-      ctx.font = 'bold 16px "Courier New", monospace, sans-serif';
+      ctx.fillStyle = estValide ? '#065F46' : '#92400E';
       ctx.textAlign = 'left';
-      ctx.fillText(`${isEn ? 'REFERENCE' : 'RÉFÉRENCE'} : ${v.reference}`, cardX + 24, cardY + 36);
+      ctx.fillText(badgeText, iconX + 13, badgeY + 18);
 
-      // Ligne séparatrice
-      ctx.strokeStyle = '#D8D0BE';
+      // Ligne séparatrice sous en-tête
+      ctx.strokeStyle = borderWarm;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(cardX + 20, cardY + 54);
-      ctx.lineTo(cardX + cardW - 20, cardY + 54);
+      ctx.moveTo(padX, 194);
+      ctx.lineTo(width - padX, 194);
       ctx.stroke();
 
-      // Lignes de données
-      const dateText = v.dateCreation ? new Date(v.dateCreation).toLocaleString(isEn ? 'en-GB' : 'fr-FR', {
-        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
-      }) : '—';
-
-      const lignes: { label: string; val: string; boldVal?: boolean }[] = [
-        { label: this.translationService.t('RECEIPT.DONOR'), val: v.nomDonateur || (isEn ? 'Anonymous' : 'Anonyme'), boldVal: true },
-        { label: this.translationService.t('RECEIPT.PUPITRE'), val: v.pupitreLibelle || v.pupitre || 'Choriste', boldVal: true },
-        { label: this.translationService.t('RECEIPT.CATEGORY'), val: v.rubriqueLibelle || v.rubrique || v.motifLibelle || v.motif || 'Cotisation', boldVal: true }
-      ];
-
-      if (v.campagne && v.campagne !== (v.rubriqueLibelle || v.motifLibelle)) {
-        lignes.push({ label: isEn ? 'Details / Reason' : 'Précision / Motif', val: v.campagne });
-      }
-
-      if (v.commentaire && !v.commentaire.startsWith('Versement ')) {
-        lignes.push({ label: isEn ? 'Comment' : 'Commentaire', val: v.commentaire });
-      }
-
-      lignes.push({ label: this.translationService.t('RECEIPT.OPERATOR'), val: v.operateurLibelle || v.operateur || 'Mobile Money', boldVal: true });
-      lignes.push({ label: this.translationService.t('RECEIPT.DATE'), val: dateText });
-
-      let currentY = cardY + 90;
-      const lineHeight = 42;
-
-      for (const row of lignes) {
-        ctx.textAlign = 'left';
-        ctx.fillStyle = textColor;
-        ctx.font = '14px "Segoe UI", Arial, sans-serif';
-        ctx.fillText(row.label, cardX + 24, currentY);
-
-        ctx.textAlign = 'right';
-        ctx.fillStyle = textColor;
-        ctx.font = (row.boldVal ? 'bold ' : '') + '15px "Segoe UI", Arial, sans-serif';
-
-        // Truncate if too long
-        let valText = row.val;
-        if (ctx.measureText(valText).width > 340) {
-          while (ctx.measureText(valText + '...').width > 340 && valText.length > 5) {
-            valText = valText.substring(0, valText.length - 1);
-          }
-          valText += '...';
-        }
-        ctx.fillText(valText, cardX + cardW - 24, currentY);
-
-        // Fine ligne séparatrice
-        ctx.strokeStyle = '#E5DEC9';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(cardX + 24, currentY + 12);
-        ctx.lineTo(cardX + cardW - 24, currentY + 12);
-        ctx.stroke();
-
-        currentY += lineHeight;
-      }
-
-      // Bloc Montant Réglé (sobre, même couleur de texte)
-      const boxMontantY = cardY + cardH - 140;
-      const boxMontantH = 112;
-      const boxMontantW = cardW - 48;
-      const boxMontantX = cardX + 24;
-
-      ctx.fillStyle = '#EDE5D2';
-      this.dessinerRectArrondi(ctx, boxMontantX, boxMontantY, boxMontantW, boxMontantH, 14);
+      // 4. Bloc Hero Montant & Référence (Crimson avec halo doré subtil)
+      const heroX = padX;
+      const heroY = 212;
+      const heroW = width - padX * 2;
+      this.dessinerRectArrondi(ctx, heroX, heroY, heroW, heroHeight, 14);
+      ctx.fillStyle = crimson;
       ctx.fill();
 
-      ctx.strokeStyle = '#C7BCA4';
-      ctx.lineWidth = 1.5;
-      this.dessinerRectArrondi(ctx, boxMontantX, boxMontantY, boxMontantW, boxMontantH, 14);
+      ctx.save();
+      this.dessinerRectArrondi(ctx, heroX, heroY, heroW, heroHeight, 14);
+      ctx.clip();
+      const glow = ctx.createRadialGradient(heroX + heroW * 0.9, heroY + 10, 5, heroX + heroW * 0.9, heroY + 10, 170);
+      glow.addColorStop(0, 'rgba(216, 194, 146, 0.22)');
+      glow.addColorStop(1, 'rgba(216, 194, 146, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(heroX, heroY, heroW, heroHeight);
+      ctx.restore();
+
+      // Gauche : Montant total réglé
+      ctx.textAlign = 'left';
+      ctx.fillStyle = goldSoft;
+      ctx.font = 'bold 10.5px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(isEn ? 'TOTAL AMOUNT PAID' : 'MONTANT TOTAL RÉGLÉ', heroX + 22, heroY + 32);
+
+      const montantStr = (v.montant || 0).toLocaleString(isEn ? 'en-US' : 'fr-FR');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 34px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(montantStr, heroX + 22, heroY + 74);
+      const mWidth = ctx.measureText(montantStr).width;
+
+      ctx.fillStyle = goldSoft;
+      ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(' FCFA', heroX + 22 + mWidth + 2, heroY + 74);
+
+      // Droite : Référence
+      ctx.textAlign = 'right';
+      ctx.fillStyle = goldSoft;
+      ctx.font = 'bold 10.5px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(isEn ? 'REFERENCE' : 'RÉFÉRENCE', heroX + heroW - 22, heroY + 42);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 13.5px "Courier New", monospace, sans-serif';
+      ctx.fillText(v.reference || '', heroX + heroW - 22, heroY + 66);
+
+      // 5. Lignes structurées
+      let currentY = heroY + heroHeight + 42;
+      for (let i = 0; i < lignes.length; i++) {
+        const row = lignes[i];
+        ctx.textAlign = 'left';
+        ctx.fillStyle = inkMuted;
+        ctx.font = '500 13.5px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(row.label, padX, currentY);
+
+        let valText = row.val;
+        const maxValW = width - padX * 2 - 170;
+        if (row.type === 'pupitre') {
+          ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif';
+          const tw = ctx.measureText(valText).width;
+          const pw = tw + 22;
+          const ph = 24;
+          const px = width - padX - pw;
+          const py = currentY - 17;
+          ctx.fillStyle = alabasterWarm;
+          this.dessinerRectArrondi(ctx, px, py, pw, ph, 6);
+          ctx.fill();
+          ctx.strokeStyle = borderWarm;
+          ctx.lineWidth = 1;
+          this.dessinerRectArrondi(ctx, px, py, pw, ph, 6);
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = crimson;
+          ctx.fillText(valText, px + pw / 2, currentY - 1);
+        } else if (row.type === 'operator') {
+          ctx.font = 'bold 13.5px "Segoe UI", Arial, sans-serif';
+          const tw = ctx.measureText(valText).width;
+          ctx.beginPath();
+          ctx.arc(width - padX - tw - 12, currentY - 4, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#1BA8F0';
+          ctx.fill();
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = ink;
+          ctx.fillText(valText, width - padX, currentY);
+        } else {
+          ctx.font = row.type === 'bold'
+            ? 'bold 13.5px "Segoe UI", Arial, sans-serif'
+            : row.type === 'italic'
+              ? 'italic 13.5px "Segoe UI", Arial, sans-serif'
+              : row.type === 'mono'
+                ? '600 12.5px "Courier New", monospace, sans-serif'
+                : '500 13.5px "Segoe UI", Arial, sans-serif';
+
+          if (ctx.measureText(valText).width > maxValW) {
+            while (ctx.measureText(valText + '...').width > maxValW && valText.length > 5) {
+              valText = valText.substring(0, valText.length - 1);
+            }
+            valText += '...';
+          }
+          ctx.textAlign = 'right';
+          ctx.fillStyle = ink;
+          ctx.fillText(valText, width - padX, currentY);
+        }
+
+        if (i < lignes.length - 1) {
+          ctx.strokeStyle = '#EFECE4';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padX, currentY + 15);
+          ctx.lineTo(width - padX, currentY + 15);
+          ctx.stroke();
+        }
+        currentY += rowHeight;
+      }
+
+      // 6. Pied de page avec ligne pointillée
+      const footerLineY = height - 48;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = borderWarm;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padX, footerLineY);
+      ctx.lineTo(width - padX, footerLineY);
       ctx.stroke();
+      ctx.restore();
 
       ctx.textAlign = 'center';
-      ctx.fillStyle = textColor;
-      ctx.font = 'bold 12px "Segoe UI", Arial, sans-serif';
-      ctx.fillText(isEn ? 'TOTAL AMOUNT PAID' : 'MONTANT TOTAL RÉGLÉ', width / 2, boxMontantY + 32);
+      ctx.fillStyle = inkMuted;
+      ctx.font = '11px "Segoe UI", Arial, sans-serif';
+      ctx.fillText(
+        isEn ? 'Authenticated document · Salve Regina Choir Treasury' : 'Document authentifié · Trésorerie de la Chorale Salve Regina',
+        cx,
+        height - 22
+      );
 
-      ctx.fillStyle = textColor;
-      ctx.font = 'bold 36px "Segoe UI", Arial, sans-serif';
-      const montantFmt = (v.montant || 0).toLocaleString(isEn ? 'en-US' : 'fr-FR') + ' FCFA';
-      ctx.fillText(montantFmt, width / 2, boxMontantY + 80);
+      ctx.restore();
 
-      // Conversion en Blob PNG
+      // Bordure extérieure arrondie
+      ctx.strokeStyle = borderWarm;
+      ctx.lineWidth = 2;
+      this.dessinerRectArrondi(ctx, 1, 1, width - 2, height - 2, 20);
+      ctx.stroke();
+
       canvas.toBlob((blob) => {
         if (blob) {
           resolve(blob);
