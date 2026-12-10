@@ -44,12 +44,6 @@ public class DataInitializer implements CommandLineRunner {
             jdbcTemplate.execute("ALTER TABLE versements ADD COLUMN IF NOT EXISTS campagne varchar(120)");
             jdbcTemplate.execute("UPDATE versements SET annee = 2026 WHERE annee IS NULL");
 
-            // Nettoyage immédiat des anciennes transactions de test
-            int supprimes = jdbcTemplate.update("DELETE FROM versements WHERE telephone = '0700000000' OR nom_donateur ILIKE '%test%' OR date_creation < '2026-10-10 06:15:00'");
-            if (supprimes > 0) {
-                log.info("Période de test terminée: {} versement(s) de test supprimé(s).", supprimes);
-            }
-
             // Réinitialisation du code PIN Trésorerie à 202620
             try {
                 jdbcTemplate.execute("INSERT INTO parametres_securite (cle, valeur, date_modification) VALUES ('TRESORERIE_PIN', '202620', NOW()) ON CONFLICT (cle) DO UPDATE SET valeur = '202620', date_modification = NOW()");
