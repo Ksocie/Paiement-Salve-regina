@@ -50,6 +50,7 @@ export class TresorerieComponent implements OnInit {
 
   // Modal décaissement
   afficherModalDecaissement = false;
+  dropdownDecaissementRubriqueOuvert = false;
   nouveauDecaissementType: TypeCompteFonds = 'GENERAL';
   nouveauDecaissementRubrique = 'COTISATION';
   nouveauDecaissementMontant: number | null = null;
@@ -265,6 +266,7 @@ export class TresorerieComponent implements OnInit {
   ouvrirModalDecaissement(typeFonds: TypeCompteFonds = 'GENERAL'): void {
     this.nouveauDecaissementType = typeFonds;
     this.nouveauDecaissementRubrique = typeFonds === 'FONDS_SOUTIEN' ? 'FONDS_SOUTIEN' : 'COTISATION';
+    this.dropdownDecaissementRubriqueOuvert = false;
     this.nouveauDecaissementMontant = null;
     this.nouveauDecaissementMotif = '';
     this.nouveauDecaissementBeneficiaire = '';
@@ -283,6 +285,17 @@ export class TresorerieComponent implements OnInit {
   get retraitDepasseSolde(): boolean {
     const mnt = this.nouveauDecaissementMontant || 0;
     return mnt > 0 && (mnt * 1.01) > this.soldeDisponiblePourDecaissement;
+  }
+
+  selectionnerRubriqueDecaissement(code: string): void {
+    this.nouveauDecaissementRubrique = code;
+    this.dropdownDecaissementRubriqueOuvert = false;
+  }
+
+  obtenirDescriptionMotif(code: string): string {
+    const key = `MOTIFS.${code}_DESC`;
+    const translated = this.translationService.t(key);
+    return translated !== key ? translated : '';
   }
 
   validerNouveauDecaissement(): void {
